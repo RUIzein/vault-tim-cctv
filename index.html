@@ -206,10 +206,13 @@
     padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:600;box-shadow:0 14px 36px rgba(0,0,0,.5);
     max-width:92vw;text-align:center}
 
-  .savebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);
-    background:var(--panel);border-radius:var(--radius);padding:14px 16px;margin-bottom:20px}
+  /* Indikator status simpan kecil — hanya tampil saat ada yang perlu
+     perhatian (menyimpan/offline/belum tersimpan). Status normal dan
+     tombol backup ada di Settings, bukan kartu besar di tampilan utama. */
+  .savebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);
+    background:var(--panel);border-radius:12px;padding:9px 14px;margin-bottom:16px}
   .savebar.dirty{border-color:#5a4a1e;background:var(--warn-bg)}
-  .savebar .msg{flex:1;min-width:220px;font-size:14px;line-height:1.55;color:var(--muted)}
+  .savebar .msg{flex:1;min-width:200px;font-size:13.5px;line-height:1.5;color:var(--muted)}
   .savebar .msg b{color:var(--text)}
   .savebar.dirty .msg{color:#e8d9ae}
   .savebar.dirty .msg b{color:var(--warn)}
@@ -401,11 +404,11 @@
   </aside>
 
   <main class="content">
-    <div class="savebar" id="saveBar">
+    <!-- Indikator kecil, tersembunyi saat status normal. Status realtime +
+         Simpan Database (vault.json) + Simpan Langsung ke GitHub ada di Settings. -->
+    <div class="savebar hidden" id="saveBar" role="status">
       <div class="msg" id="saveBarMsg">Database tim terhubung.</div>
-      <span class="rt-pill" id="rtPill"><span class="dot"></span><span id="rtText">Mode vault.json</span></span>
-      <button class="btn primary" id="saveDbBtn">Simpan Database (vault.json)</button>
-      <button class="btn" id="saveGhJumpBtn">Simpan Langsung ke GitHub</button>
+      <button class="btn small hidden" id="saveBarSettingsBtn">Buka Settings</button>
     </div>
     <div class="savebar conflictbar hidden" id="conflictBar" role="alert">
       <div class="msg" id="conflictMsg"></div>
@@ -503,6 +506,7 @@
         <p>GitHub Pages hanya bisa <b style="color:var(--text)">membaca</b> file di repo, tidak bisa menulis. Jadi setelah menambah/mengubah data, simpan database lalu <b style="color:var(--text)">upload/replace <span class="mono">vault.json</span> di repo GitHub</b> — setelah itu anggota lain yang membuka web ini melihat data terbaru. File-nya hanya berisi ID tim, salt, IV, dan ciphertext terenkripsi; tidak ada username/password item dalam bentuk teks biasa.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
           <button class="btn primary" id="saveDbBtn2">Simpan Database (vault.json)</button>
+          <button class="btn" id="saveGhJumpBtn2">Simpan Langsung ke GitHub</button>
           <button class="btn" id="openDbFileBtn2">Buka File vault.json Lain…</button>
         </div>
       </div>
@@ -913,25 +917,38 @@ function updateSaveBar(){
   var bar=$("saveBar"),msg=$("saveBarMsg");
   if(!bar||!msg)return;
   bar.classList.toggle("dirty",!!state.dirty);
+  /* Kartu status besar disembunyikan: indikator kecil ini hanya muncul
+     saat ada status yang perlu perhatian. Status normal (terhubung/
+     tersimpan) tidak ditampilkan di tampilan utama — lihat Settings.
+     Konflik ditangani bar merah conflictBar, jadi indikator ini diam. */
+  var show=false,showSettings=false;
   if(sb.conflict){
-    msg.innerHTML="<b>Konflik versi terdeteksi.</b> Database di server sudah berubah oleh anggota lain. Versi kamu <b>tidak</b> ditimpakan diam-diam — pilih di bar merah di bawah: muat versi server, atau timpa server dengan versi kamu.";
+    msg.innerHTML="<b>Konflik versi terdeteksi.</b> Pilih di bar merah di bawah: muat versi server, atau timpa server dengan versi kamu.";
   }else if(sb.linked&&sb.pending){
-    msg.innerHTML="<b>Offline — perubahan menunggu terkirim.</b> Perubahanmu tersimpan terenkripsi di browser ini dan otomatis disinkronkan ke Supabase saat koneksi kembali. Anggota lain belum melihat perubahan ini.";
+    show=true;
+    msg.innerHTML="<b>Offline — perubahan menunggu terkirim.</b> Otomatis disinkronkan ke Supabase saat koneksi kembali; anggota lain belum melihat perubahan ini.";
   }else if(sb.linked&&state.dirty){
-    msg.innerHTML="<b>Menyimpan ke Supabase…</b> Perubahan terenkripsi sedang dikirim; anggota lain yang login akan langsung melihatnya.";
+    show=true;
+    msg.innerHTML="<b>Menyimpan ke Supabase…</b> Anggota lain yang login akan langsung melihat perubahan ini.";
   }else if(sb.linked){
-    msg.innerHTML="<b>Database realtime Supabase terhubung</b> (versi "+esc(sb.version)+"). Tambah/edit/hapus/import langsung terlihat oleh anggota lain yang login, tanpa refresh. <span class='mono'>vault.json</span> tetap bisa diunduh sebagai backup.";
-  }else if(sb.config&&state.blob){
-    msg.innerHTML="<b>Supabase terkonfigurasi, database tim belum terhubung realtime.</b> Buka Settings → <b>Upload Database Saat Ini ke Supabase</b> sekali (admin pertama), setelah itu semua perubahan tersinkron realtime. Sementara ini mode <span class='mono'>vault.json</span> GitHub yang berlaku.";
+    msg.innerHTML="<b>Database realtime Supabase terhubung</b> (versi "+esc(sb.version)+").";
   }else if(state.dirty){
-    msg.innerHTML="<b>Ada perubahan belum disimpan ke database.</b> Klik Simpan Database (vault.json), lalu upload/replace file-nya di repo GitHub — atau commit langsung ke GitHub — agar anggota lain melihat perubahan ini. Perubahan hilang kalau halaman ditutup sebelum disimpan.";
+    show=true;showSettings=true;
+    msg.innerHTML="<b>Ada perubahan belum disimpan.</b> Buka Settings → Simpan Database (vault.json), lalu upload/replace file-nya di repo GitHub. Perubahan hilang kalau halaman ditutup sebelum disimpan.";
+  }else if(sb.config&&state.blob){
+    show=true;showSettings=true;
+    msg.innerHTML="<b>Supabase terkonfigurasi, belum terhubung realtime.</b> Buka Settings → <b>Upload Database Saat Ini ke Supabase</b> sekali (admin pertama).";
   }else if(state.dbSource==="new"){
-    msg.innerHTML="<b>Database tim baru sudah dibuat &amp; diunduh.</b> Upload <span class='mono'>vault.json</span> itu ke repo GitHub (folder yang sama dengan web ini) agar anggota tim bisa login dari link yang sama.";
+    show=true;showSettings=true;
+    msg.innerHTML="<b>Database tim baru sudah dibuat &amp; diunduh.</b> Upload <span class='mono'>vault.json</span> itu ke repo GitHub agar anggota tim bisa login dari link yang sama.";
   }else if(state.dbSource==="file"){
-    msg.innerHTML="<b>Database dibuka dari file lokal.</b> Setelah mengubah data, simpan vault.json dan upload ke repo GitHub agar anggota lain melihatnya.";
+    msg.innerHTML="<b>Database dibuka dari file lokal.</b>";
   }else{
-    msg.innerHTML="<b>Database tim terhubung dari GitHub</b> (<span class='mono'>vault.json</span>). Semua anggota yang login ID + password tim melihat data yang sama. Aktifkan Supabase di Settings bila ingin update realtime tanpa upload file.";
+    msg.innerHTML="<b>Database tim terhubung dari GitHub</b> (<span class='mono'>vault.json</span>).";
   }
+  bar.classList.toggle("hidden",!show);
+  var sbBtn=$("saveBarSettingsBtn");
+  if(sbBtn)sbBtn.classList.toggle("hidden",!showSettings);
   var st=$("dbStatus");
   if(st){
     st.innerHTML="ID tim: <b style='color:var(--text)'>"+esc(state.blob?state.blob.teamId:"—")+"</b> · "+
@@ -2469,9 +2486,9 @@ $("importFile").addEventListener("change",function(){
 });
 
 /* ---------- Simpan database & GitHub ---------- */
-$("saveDbBtn").addEventListener("click",function(){downloadDatabase()});
 $("saveDbBtn2").addEventListener("click",function(){downloadDatabase()});
-$("saveGhJumpBtn").addEventListener("click",function(){
+$("saveBarSettingsBtn").addEventListener("click",function(){switchView("settings")});
+$("saveGhJumpBtn2").addEventListener("click",function(){
   switchView("settings");
   setTimeout(function(){
     $("githubCard").scrollIntoView({behavior:"smooth",block:"start"});
@@ -2640,7 +2657,7 @@ function renderRtPills(){
   var cls="rt-pill"+((sb.status==="connected"||sb.status==="saved")?" on"
     :(sb.status==="saving"||sb.status==="connecting"||sb.status==="configured")?" busy"
     :(sb.status==="offline"||sb.status==="conflict"||sb.status==="error")?" off":"");
-  [["rtPill","rtText"],["authRtPill","authRtText"],["setRtPill","setRtText"]].forEach(function(pair){
+  [["authRtPill","authRtText"],["setRtPill","setRtText"]].forEach(function(pair){
     var pill=$(pair[0]),text=$(pair[1]);
     if(pill&&text){pill.className=cls;text.textContent=label}
   });
