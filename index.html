@@ -218,6 +218,24 @@
   .guide{color:var(--muted);font-size:14px;line-height:1.7;margin:6px 0 0;padding-left:20px}
   .guide b{color:var(--text)}
   .guide code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--accent);font-size:13px}
+  .rt-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;font-size:13px;font-weight:700;color:var(--muted);background:var(--bg2);white-space:nowrap}
+  .rt-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+  .rt-pill.on{color:var(--ok);border-color:#2c5c40}.rt-pill.on .dot{background:var(--ok)}
+  .rt-pill.busy{color:var(--warn);border-color:#5a4a1e}.rt-pill.busy .dot{background:var(--warn)}
+  .rt-pill.off{color:#ffc4bd;border-color:#5c2b3a}.rt-pill.off .dot{background:var(--danger)}
+  .sql-box{background:#081020;border:1px solid var(--line2);border-radius:10px;padding:14px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;
+    color:#c9dcf7;overflow:auto;max-height:300px;white-space:pre;margin-top:12px}
+  details.sb-panel{margin-top:18px;border-top:1px solid var(--line2);padding-top:14px}
+  details.sb-panel>summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--text);min-height:36px;
+    display:flex;align-items:center;gap:8px}
+  details.sb-panel .inner{padding-top:6px}
+  .sb-status{font-size:13.5px;line-height:1.6;color:var(--muted);margin-top:12px}
+  .sb-status b{color:var(--text)}
+  .conflictbar{border-color:#5c2b3a;background:var(--danger-bg)}
+  .conflictbar .msg{color:#ffc4bd}
+  .conflictbar .msg b{color:#fff}
   @media (max-width:900px){
     .app{flex-direction:column}
     .sidebar{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;
@@ -257,7 +275,7 @@
       </div>
       <h1>Vault Tim CCTV</h1>
     </div>
-    <p class="brand-sub">Satu akun bersama untuk tim &middot; database terenkripsi <span class="mono">vault.json</span> di GitHub</p>
+    <p class="brand-sub">Satu akun bersama untuk tim &middot; database terenkripsi realtime Supabase / <span class="mono">vault.json</span> GitHub</p>
 
     <p class="lead" id="authLoading" style="margin-top:22px">Memeriksa database tim (<span class="mono">vault.json</span>)…</p>
 
@@ -307,6 +325,35 @@
       <input type="file" id="openDbFile" accept=".json,application/json" class="hidden">
       <div class="err hidden" id="openDbErr" role="alert"></div>
     </div>
+
+    <details class="sb-panel" id="authSbPanel">
+      <summary>Database Realtime Supabase (opsional) <span class="rt-pill" id="authRtPill"><span class="dot"></span><span id="authRtText">Belum terhubung</span></span></summary>
+      <div class="inner">
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin:6px 0 0">Dengan Supabase, setelah satu anggota import/menambah data, anggota lain yang sedang login <b style="color:var(--text)">langsung melihat hasilnya tanpa refresh</b>. Yang disimpan di Supabase hanya database <b style="color:var(--text)">terenkripsi</b> yang sama seperti <span class="mono">vault.json</span> — server tidak pernah menerima username/password item dalam bentuk teks biasa. Tanpa Supabase, mode <span class="mono">vault.json</span> GitHub tetap jalan seperti biasa.</p>
+        <ol class="guide">
+          <li>Buka <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> → <b>Start your project</b> → daftar/login (bisa pakai GitHub).</li>
+          <li>Klik <b>New project</b>: beri nama (mis. <code>vault-tim-cctv</code>), buat <b>Database Password</b> yang kuat dan simpan baik-baik, pilih region terdekat (mis. Singapore), lalu <b>Create new project</b> dan tunggu sampai siap (±1–2 menit).</li>
+          <li>Di menu kiri buka <b>SQL Editor</b> → <b>New query</b> → paste SQL setup di bawah (tombol <b>Salin SQL Setup</b>) → klik <b>Run</b>. Cukup sekali.</li>
+          <li>Buka <b>Project Settings → API</b> (atau <b>API Keys</b>): salin <b>Project URL</b> dan <b>anon public key</b> (kunci publik; bila yang tampil <i>publishable key</i>, pakai itu).</li>
+          <li>Tempel keduanya di kolom bawah → <b>Tes Koneksi</b> → <b>Simpan Konfigurasi</b>. Setelah login, buka <b>Settings → Upload Database Saat Ini ke Supabase</b> sekali saja (admin pertama).</li>
+          <li>Agar anggota lain tidak perlu menempel konfigurasi satu-satu: di Settings klik <b>Ekspor supabase-config.json</b>, lalu upload file itu ke repo GitHub di folder yang sama dengan <code>index.html</code>. Anon key memang kunci publik — keamanan isi data tetap dari enkripsi password tim + aturan RLS di SQL.</li>
+        </ol>
+        <label class="f" for="authSbUrl">Supabase Project URL</label>
+        <input class="inp mono" id="authSbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
+        <label class="f" for="authSbKey">Anon Key (kunci publik)</label>
+        <div class="pw-row">
+          <input class="inp mono" id="authSbKey" type="password" placeholder="eyJhbGciOi… atau sb_publishable_…" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn" data-toggle-pw="authSbKey">Lihat</button>
+        </div>
+        <div class="sb-status" id="authSbStatus"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button type="button" class="btn" id="authSbTestBtn">Tes Koneksi</button>
+          <button type="button" class="btn primary" id="authSbSaveBtn">Simpan Konfigurasi</button>
+          <button type="button" class="btn" id="authSbCopySqlBtn">Salin SQL Setup</button>
+        </div>
+        <pre class="sql-box" id="authSbSql" aria-label="SQL setup Supabase"></pre>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -356,8 +403,14 @@
   <main class="content">
     <div class="savebar" id="saveBar">
       <div class="msg" id="saveBarMsg">Database tim terhubung.</div>
+      <span class="rt-pill" id="rtPill"><span class="dot"></span><span id="rtText">Mode vault.json</span></span>
       <button class="btn primary" id="saveDbBtn">Simpan Database (vault.json)</button>
       <button class="btn" id="saveGhJumpBtn">Simpan Langsung ke GitHub</button>
+    </div>
+    <div class="savebar conflictbar hidden" id="conflictBar" role="alert">
+      <div class="msg" id="conflictMsg"></div>
+      <button class="btn" id="conflictLoadBtn">Muat Versi Server</button>
+      <button class="btn danger" id="conflictForceBtn">Timpa Server dengan Versi Saya</button>
     </div>
     <!-- VAULT VIEW -->
     <section id="view-vault">
@@ -452,6 +505,38 @@
           <button class="btn primary" id="saveDbBtn2">Simpan Database (vault.json)</button>
           <button class="btn" id="openDbFileBtn2">Buka File vault.json Lain…</button>
         </div>
+      </div>
+
+      <div class="card" id="supabaseCard">
+        <h2>Database Realtime Supabase</h2>
+        <p>Mode realtime: setiap tambah/edit/hapus/import langsung terkirim ke Supabase dan anggota lain yang sedang login melihatnya <b style="color:var(--text)">tanpa refresh</b>. Yang disimpan di Supabase hanya database <b style="color:var(--text)">terenkripsi</b> yang sama seperti <span class="mono">vault.json</span> (ciphertext) — plaintext item/password tidak pernah dikirim ke server. Mode <span class="mono">vault.json</span> GitHub tetap bisa dipakai sebagai backup/fallback.</p>
+        <p><span class="rt-pill" id="setRtPill"><span class="dot"></span><span id="setRtText">Belum terhubung</span></span></p>
+        <ol class="guide">
+          <li>Buat akun di <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> → <b>New project</b> (nama bebas, Database Password kuat &amp; disimpan, region terdekat mis. Singapore) → tunggu project siap.</li>
+          <li><b>SQL Editor → New query</b> → paste SQL setup di bawah → <b>Run</b> (sekali saja). SQL ini membuat tabel <code>vault_store</code>, mengaktifkan RLS (anon hanya boleh baca/tulis baris tim, tidak bisa menghapus), dan mengaktifkan realtime.</li>
+          <li><b>Project Settings → API / API Keys</b> → salin <b>Project URL</b> + <b>anon public key</b> (atau <i>publishable key</i>), tempel di bawah → <b>Tes Koneksi</b> → <b>Simpan Konfigurasi</b>.</li>
+          <li>Admin pertama klik <b>Upload Database Saat Ini ke Supabase</b> sekali. Setelah itu semua perubahan tersinkron realtime otomatis.</li>
+          <li>Untuk anggota lain: klik <b>Ekspor supabase-config.json</b> lalu upload file itu ke repo GitHub di folder yang sama dengan <code>index.html</code> — web mereka otomatis terhubung tanpa menempel konfigurasi. Anon key memang kunci publik; isi data tetap terlindungi enkripsi password tim + RLS. Catatan jujur: siapa pun yang punya Project URL + anon key bisa mengunduh ciphertext dan <i>menimpa</i> baris database (tidak bisa membaca isinya tanpa password tim, dan tidak bisa menghapus baris) — karena itu tetap simpan backup <code>vault.json</code> berkala.</li>
+        </ol>
+        <label class="f" for="setSbUrl">Supabase Project URL</label>
+        <input class="inp mono" id="setSbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
+        <label class="f" for="setSbKey">Anon Key (kunci publik)</label>
+        <div class="pw-row">
+          <input class="inp mono" id="setSbKey" type="password" placeholder="eyJhbGciOi… atau sb_publishable_…" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn" data-toggle-pw="setSbKey">Lihat</button>
+        </div>
+        <div class="sb-status" id="setSbStatus"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn" id="setSbTestBtn">Tes Koneksi</button>
+          <button class="btn primary" id="setSbSaveBtn">Simpan Konfigurasi</button>
+          <button class="btn" id="setSbCopySqlBtn">Salin SQL Setup</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn primary" id="sbUploadBtn">Upload Database Saat Ini ke Supabase</button>
+          <button class="btn" id="sbExportConfigBtn">Ekspor supabase-config.json</button>
+          <button class="btn ghost" id="sbRemoveConfigBtn">Hapus Konfigurasi dari Browser Ini</button>
+        </div>
+        <pre class="sql-box" id="setSbSql" aria-label="SQL setup Supabase"></pre>
       </div>
 
       <div class="card" id="githubCard">
@@ -620,7 +705,7 @@
     <h2 id="importTitle">Import Data CCTV</h2>
     <p class="sub">Satu item vault dibuat per NVR/DVR (bukan per kamera) dan masuk folder <b>CCTV</b>. Baris kamera di bawahnya — termasuk sel gabungan/merged yang kosong — otomatis digabung ke item NVR/DVR di atasnya.</p>
     <div class="note warn" style="margin-top:14px">
-      <b>Keamanan:</b> file Excel/CSV/paste hanya dibaca dan diproses di browser ini setelah kamu login, lalu hasilnya masuk <b>database tim terenkripsi</b>. Tidak ada data yang dikirim ke server mana pun; setelah import, simpan database (vault.json) dan upload ke GitHub agar anggota lain melihatnya. Jangan bagikan file Excel/CSV berisi password ke orang lain, dan hapus salinan file-nya setelah import bila tidak diperlukan lagi.
+      <b>Keamanan:</b> file Excel/CSV/paste hanya dibaca dan diproses di browser ini setelah kamu login, lalu hasilnya masuk <b>database tim terenkripsi</b>. Bila mode realtime Supabase aktif, yang terkirim ke server hanya ciphertext terenkripsi dan anggota lain langsung melihat hasil import tanpa refresh. Bila mode vault.json, setelah import simpan database (vault.json) dan upload ke GitHub agar anggota lain melihatnya. Jangan bagikan file Excel/CSV berisi password ke orang lain, dan hapus salinan file-nya setelah import bila tidak diperlukan lagi.
     </div>
 
     <div class="import-box">
@@ -693,16 +778,28 @@
 
 <script>
 "use strict";
-/* Vault Tim CCTV (GitHub/static): SATU akun bersama tim. Database berupa
-   file vault.json terenkripsi (AES-GCM + PBKDF2) di folder yang sama
-   dengan index.html di repo GitHub. Halaman fetch vault.json, login
-   ID+password tim mendekripsinya di browser. GitHub Pages tidak bisa
-   menulis, jadi perubahan disimpan dengan mengunduh vault.json terbaru
-   untuk diupload ulang ke repo, atau commit via GitHub API memakai
-   token milik user sendiri (sessionStorage saja). Tidak ada server,
-   tidak ada data/kredensial bawaan. */
+/* Vault Tim CCTV (GitHub/static): SATU akun bersama tim. Database
+   terenkripsi (AES-GCM + PBKDF2) dengan dua mode penyimpanan:
+   1) REALTIME Supabase (opsional): baris id='team' di tabel vault_store
+      berisi payload terenkripsi yang sama seperti vault.json. Perubahan
+      ditulis via REST (PostgREST) dengan cek version anti-konflik, dan
+      anggota lain menerima update via WebSocket Realtime
+      (postgres_changes) tanpa refresh. Server tidak pernah menerima
+      plaintext. Konfigurasi (Project URL + anon key publik) disimpan di
+      localStorage browser, atau file supabase-config.json di folder
+      yang sama (diupload admin ke repo), atau ditanam admin di
+      EMBEDDED_SUPABASE di bawah ini.
+   2) vault.json di GitHub (fallback/backup): halaman fetch vault.json,
+      perubahan disimpan dengan mengunduh vault.json terbaru untuk
+      diupload ulang ke repo, atau commit via GitHub API memakai token
+      milik user sendiri (sessionStorage saja).
+   Tidak ada data/kredensial bawaan; password tim dibuat user sendiri. */
 var DB_FILE = "vault.json";
+var SB_CONFIG_FILE = "supabase-config.json";
+var EMBEDDED_SUPABASE = {url:"", anonKey:""}; /* admin boleh menanam Project URL + anon key publik di sini */
 var GH_SS_KEY = "vaultTimCctv.github";
+var SB_LS_KEY = "vaultTimCctv.supabase";
+var SB_PENDING_KEY = "vaultTimCctv.pendingSync";
 var KDF_ITER = 600000;
 var AUTO_LOCK_MS = 5 * 60 * 1000;
 var CLIP_CLEAR_MS = 30000;
@@ -713,10 +810,11 @@ var TYPES = {
 var DEFAULT_FOLDERS = ["CCTV","Network/Mikrotik","Command Center","Finance","Pribadi"];
 
 var state = {
-  blob:null,        // encrypted database record (isi vault.json)
-  dirty:false,      // ada perubahan belum disimpan ke vault.json
-  dbSource:null,    // "github" | "file" | "new"
+  blob:null,        // encrypted database record (isi vault.json / payload Supabase)
+  dirty:false,      // ada perubahan belum tersimpan/tersinkron
+  dbSource:null,    // "supabase" | "github" | "file" | "new"
   key:null,         // CryptoKey while unlocked
+  pw:null,          // password tim di memori selama terbuka (untuk dekripsi update realtime bila salt berubah)
   vault:null,       // decrypted {folders:[{id,name}], items:[...]}
   filter:{kind:"all", value:null},  // kind: all|fav|type|folder
   search:"",
@@ -777,13 +875,16 @@ function markDirty(){
   state.dirty=true;updateSaveBar();
 }
 /* Setiap perubahan: enkripsi ulang di memori + tandai belum tersimpan.
-   File vault.json baru benar-benar tersimpan saat user mengunduhnya
-   (lalu upload ke GitHub) atau commit langsung via GitHub API. */
+   Bila mode realtime Supabase terhubung, ciphertext langsung disinkronkan
+   (antrean offline bila koneksi putus). File vault.json baru benar-benar
+   tersimpan saat user mengunduhnya (lalu upload ke GitHub) atau commit
+   langsung via GitHub API. */
 function persist(){
   return encryptVault(state.key,state.vault).then(function(enc){
     state.blob.iv=enc.iv;state.blob.ciphertext=enc.ciphertext;
     state.blob.updatedAt=new Date().toISOString();
     markDirty();
+    queueSbSync();
   });
 }
 function serializeDatabase(){
@@ -801,30 +902,46 @@ function downloadDatabase(){
     a.download=DB_FILE;
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-    state.dirty=false;updateSaveBar();
-    toast("vault.json terbaru diunduh. Upload/replace file itu di repo GitHub agar anggota lain melihat perubahan.");
+    if(!(sb.linked&&sb.pending))state.dirty=false;
+    updateSaveBar();
+    toast(sb.linked
+      ?"vault.json (backup terenkripsi) diunduh. Data realtime di Supabase adalah versi utama tim."
+      :"vault.json terbaru diunduh. Upload/replace file itu di repo GitHub agar anggota lain melihat perubahan.");
   });
 }
 function updateSaveBar(){
   var bar=$("saveBar"),msg=$("saveBarMsg");
   if(!bar||!msg)return;
   bar.classList.toggle("dirty",!!state.dirty);
-  if(state.dirty){
+  if(sb.conflict){
+    msg.innerHTML="<b>Konflik versi terdeteksi.</b> Database di server sudah berubah oleh anggota lain. Versi kamu <b>tidak</b> ditimpakan diam-diam — pilih di bar merah di bawah: muat versi server, atau timpa server dengan versi kamu.";
+  }else if(sb.linked&&sb.pending){
+    msg.innerHTML="<b>Offline — perubahan menunggu terkirim.</b> Perubahanmu tersimpan terenkripsi di browser ini dan otomatis disinkronkan ke Supabase saat koneksi kembali. Anggota lain belum melihat perubahan ini.";
+  }else if(sb.linked&&state.dirty){
+    msg.innerHTML="<b>Menyimpan ke Supabase…</b> Perubahan terenkripsi sedang dikirim; anggota lain yang login akan langsung melihatnya.";
+  }else if(sb.linked){
+    msg.innerHTML="<b>Database realtime Supabase terhubung</b> (versi "+esc(sb.version)+"). Tambah/edit/hapus/import langsung terlihat oleh anggota lain yang login, tanpa refresh. <span class='mono'>vault.json</span> tetap bisa diunduh sebagai backup.";
+  }else if(sb.config&&state.blob){
+    msg.innerHTML="<b>Supabase terkonfigurasi, database tim belum terhubung realtime.</b> Buka Settings → <b>Upload Database Saat Ini ke Supabase</b> sekali (admin pertama), setelah itu semua perubahan tersinkron realtime. Sementara ini mode <span class='mono'>vault.json</span> GitHub yang berlaku.";
+  }else if(state.dirty){
     msg.innerHTML="<b>Ada perubahan belum disimpan ke database.</b> Klik Simpan Database (vault.json), lalu upload/replace file-nya di repo GitHub — atau commit langsung ke GitHub — agar anggota lain melihat perubahan ini. Perubahan hilang kalau halaman ditutup sebelum disimpan.";
   }else if(state.dbSource==="new"){
     msg.innerHTML="<b>Database tim baru sudah dibuat &amp; diunduh.</b> Upload <span class='mono'>vault.json</span> itu ke repo GitHub (folder yang sama dengan web ini) agar anggota tim bisa login dari link yang sama.";
   }else if(state.dbSource==="file"){
     msg.innerHTML="<b>Database dibuka dari file lokal.</b> Setelah mengubah data, simpan vault.json dan upload ke repo GitHub agar anggota lain melihatnya.";
   }else{
-    msg.innerHTML="<b>Database tim terhubung dari GitHub</b> (<span class='mono'>vault.json</span>). Semua anggota yang login ID + password tim melihat data yang sama.";
+    msg.innerHTML="<b>Database tim terhubung dari GitHub</b> (<span class='mono'>vault.json</span>). Semua anggota yang login ID + password tim melihat data yang sama. Aktifkan Supabase di Settings bila ingin update realtime tanpa upload file.";
   }
   var st=$("dbStatus");
   if(st){
     st.innerHTML="ID tim: <b style='color:var(--text)'>"+esc(state.blob?state.blob.teamId:"—")+"</b> · "+
-      (state.dirty?"<b style='color:var(--warn)'>ada perubahan belum disimpan ke vault.json</b>"
-                  :"tidak ada perubahan yang belum disimpan")+
+      (sb.linked?"mode <b style='color:var(--text)'>realtime Supabase</b> versi "+esc(sb.version)
+                :"mode <b style='color:var(--text)'>vault.json GitHub</b>")+" · "+
+      (state.dirty?"<b style='color:var(--warn)'>ada perubahan belum tersimpan/tersinkron</b>"
+                  :"tidak ada perubahan yang belum tersimpan")+
       (state.blob&&state.blob.updatedAt?" · terakhir diubah: "+esc(new Date(state.blob.updatedAt).toLocaleString("id-ID")):"");
   }
+  renderRtPills();
 }
 function newVault(){
   return {folders:DEFAULT_FOLDERS.map(function(n){return{id:uid(),name:n}}),items:[]};
@@ -873,16 +990,19 @@ function fallbackCopy(text){
 
 /* ---------- Auth screens ---------- */
 function showAuth(){
-  state.key=null;state.vault=null;state.importGroups=null;state.importWorkbook=null;
+  state.key=null;state.pw=null;state.vault=null;state.importGroups=null;state.importWorkbook=null;
   clearTimeout(state.idleTimer);
   $("appView").classList.add("hidden");
   $("authView").classList.remove("hidden");
   $("authLoading").classList.add("hidden");
   closeModal();hideMenu();
+  fillSbInputs("auth");renderRtPills();
   if(state.blob){
     $("setupForm").classList.add("hidden");
     $("loginForm").classList.remove("hidden");
-    $("loginLead").innerHTML=state.dbSource==="file"
+    $("loginLead").innerHTML=state.dbSource==="supabase"
+      ?"Database tim realtime ditemukan di <b style='color:var(--text)'>Supabase</b> (versi "+esc(sb.version)+"). Masuk dengan <b style='color:var(--text)'>ID + password tim bersama</b> — perubahan anggota lain langsung terlihat tanpa refresh."
+      :state.dbSource==="file"
       ?"Database dibuka dari file lokal. Masuk dengan <b style='color:var(--text)'>ID + password tim</b> dari file itu."
       :"Database tim ditemukan di GitHub (<span class='mono'>vault.json</span>). Masuk dengan <b style='color:var(--text)'>ID + password tim bersama</b> untuk melihat dan menambahkan data. Semua anggota yang login melihat data yang sama.";
     $("loginId").value=state.blob.teamId||"admin";
@@ -895,6 +1015,9 @@ function showAuth(){
     $("setupErr").classList.add("hidden");
     $("setupStrengthBar").style.width="0";
     $("setupStrengthLabel").textContent="Kekuatan password: —";
+    /* Database belum ada & Supabase belum terkonfigurasi: buka panduan
+       realtime agar admin pertama langsung melihat langkah buat akun. */
+    if(!sb.config)$("authSbPanel").open=true;
   }
 }
 
@@ -913,12 +1036,23 @@ $("setupForm").addEventListener("submit",function(ev){
       state.blob={format:"vault-tim-cctv",version:1,teamId:id,
         kdf:{name:"PBKDF2",hash:"SHA-256",iterations:KDF_ITER,salt:b64enc(salt)},
         iv:enc.iv,ciphertext:enc.ciphertext,createdAt:now,updatedAt:now};
-      state.key=key;state.vault=vault;state.dbSource="new";state.dirty=false;
+      state.key=key;state.pw=pw;state.vault=vault;state.dbSource="new";state.dirty=false;
       btn.disabled=false;btn.textContent="Buat Database Tim, Unduh vault.json & Masuk";
       enterApp();
-      return downloadDatabase().then(function(){
-        toast("Database tim dibuat. Upload vault.json yang baru diunduh ke repo GitHub, lalu bagikan ID + password tim hanya ke anggota tim.");
-      });
+      var finish=function(){
+        return downloadDatabase().then(function(){
+          toast(sb.linked
+            ?"Database tim dibuat & terhubung realtime ke Supabase. vault.json yang diunduh simpan sebagai backup; bagikan ID + password tim hanya ke anggota tim."
+            :"Database tim dibuat. Upload vault.json yang baru diunduh ke repo GitHub, lalu bagikan ID + password tim hanya ke anggota tim.");
+        });
+      };
+      if(sb.config){
+        return sbInsertNewDatabase().then(finish).catch(function(err){
+          toast("Database tim dibuat, tapi belum terhubung ke Supabase: "+err.message+" vault.json tetap diunduh sebagai database GitHub/backup.");
+          return finish();
+        });
+      }
+      return finish();
     });
   }).catch(function(){
     btn.disabled=false;btn.textContent="Buat Database Tim, Unduh vault.json & Masuk";
@@ -936,13 +1070,29 @@ $("loginForm").addEventListener("submit",function(ev){
     btn.disabled=false;btn.textContent="Masuk & Buka Database Tim";
     showErr("loginErr","ID atau password tim salah. Database tidak bisa dibuka — periksa lagi, atau minta ID + password tim yang benar ke pengelola tim.");
   }
-  if(id!==blob.teamId)return fail();
-  deriveKey(pw,b64dec(blob.kdf.salt),blob.kdf.iterations||KDF_ITER).then(function(key){
-    return decryptVault(key,blob).then(function(vault){
-      if(!vault||!Array.isArray(vault.items)||!Array.isArray(vault.folders))throw new Error("bad vault");
-      state.key=key;state.vault=vault;
-      btn.disabled=false;btn.textContent="Masuk & Buka Database Tim";
-      enterApp();toast("Selamat datang, tim. Database bersama terbuka.");
+  /* Bila Supabase terkonfigurasi, ambil versi server terbaru dulu agar
+     login tidak membuka salinan basi; gagal jaringan -> pakai salinan
+     terakhir yang diketahui (status offline ditampilkan). */
+  var refresh=sb.config?sbFetchRow().then(function(row){
+      if(row&&isValidDatabase(row.payload)){
+        state.blob=normalizeDatabase(row.payload);blob=state.blob;
+        sb.version=row.version;sb.linked=true;state.dbSource="supabase";
+        sbConnectRealtime();
+      }
+    }).catch(function(){sbSetStatus("offline")})
+    :Promise.resolve();
+  refresh.then(function(){
+    if(id!==blob.teamId)return fail();
+    return deriveKey(pw,b64dec(blob.kdf.salt),blob.kdf.iterations||KDF_ITER).then(function(key){
+      return decryptVault(key,blob).then(function(vault){
+        if(!vault||!Array.isArray(vault.items)||!Array.isArray(vault.folders))throw new Error("bad vault");
+        state.key=key;state.pw=pw;state.vault=vault;
+        btn.disabled=false;btn.textContent="Masuk & Buka Database Tim";
+        enterApp();
+        toast(sb.linked?"Selamat datang, tim. Database realtime terbuka — perubahan anggota lain langsung terlihat."
+                       :"Selamat datang, tim. Database bersama terbuka.");
+        checkPendingAfterLogin();
+      });
     });
   }).catch(fail);
 });
@@ -981,13 +1131,14 @@ function enterApp(){
   $("appView").classList.remove("hidden");
   state.filter={kind:"all",value:null};state.search="";$("searchInput").value="";
   switchView("vault");renderAll();updateSaveBar();resetIdle();
+  if(sb.config)sbConnectRealtime();
 }
 function lockVault(msg){
   showAuth();
   if(msg)toast(msg);
 }
 function requestLock(){
-  if(state.dirty){
+  if(state.dirty&&!(sb.linked&&sb.pending)){
     openConfirm("Ada Perubahan Belum Disimpan",
       "Ada perubahan yang belum disimpan ke vault.json. Kalau dikunci, perubahan tetap ada di sesi ini dan bisa disimpan setelah login lagi, tapi hilang kalau halaman ditutup/dimuat ulang sebelum disimpan. Kunci sekarang?",
       "Ya, Kunci Saja",false,function(){lockVault("Vault terkunci. Jangan lupa simpan database setelah login lagi.")});
@@ -2178,7 +2329,9 @@ $("importNowBtn").addEventListener("click",function(){
     toast("Import selesai: "+added+" item baru"+
       (overwritten?", "+overwritten+" ditimpa":"")+
       (skipped?", "+skipped+" duplikat dilewati":"")+
-      ". Semua masuk folder CCTV. Jangan lupa Simpan Database (vault.json) & upload ke GitHub.");
+      ". Semua masuk folder CCTV. "+(sb.linked
+        ?"Hasil import disinkronkan realtime — anggota lain langsung melihatnya."
+        :"Jangan lupa Simpan Database (vault.json) & upload ke GitHub."));
   }).catch(function(){
     btn.disabled=false;renderImportPreview();
     showErr("importErr","Import gagal diproses. Coba lagi.");
@@ -2224,6 +2377,8 @@ function renderReports(){
 function renderSettings(){
   $("setAdminId").textContent=state.blob.teamId;
   $("newAdminId").value=state.blob.teamId;
+  fillSbInputs("set");
+  $("setSbSql").textContent=SB_SQL;
   updateSaveBar();
   var gh=loadGhConfig();
   $("ghRepo").value=gh.repo||"";
@@ -2240,8 +2395,10 @@ $("changeIdBtn").addEventListener("click",function(){
   var id=$("newAdminId").value.trim();
   if(!id)return toast("ID tim tidak boleh kosong.");
   if(id===state.blob.teamId)return toast("ID tim tidak berubah.");
-  state.blob.teamId=id;markDirty();renderAll();renderSettings();
-  toast("ID tim diganti menjadi \""+id+"\". Simpan Database & upload vault.json ke GitHub, lalu beri tahu anggota tim.");
+  state.blob.teamId=id;markDirty();queueSbSync();renderAll();renderSettings();
+  toast(sb.linked
+    ?"ID tim diganti menjadi \""+id+"\" dan disinkronkan realtime. Beri tahu anggota tim ID barunya."
+    :"ID tim diganti menjadi \""+id+"\". Simpan Database & upload vault.json ke GitHub, lalu beri tahu anggota tim.");
 });
 $("changePwBtn").addEventListener("click",function(){
   var cur=$("curPw").value,np=$("newPw").value,np2=$("newPw2").value;
@@ -2253,13 +2410,15 @@ $("changePwBtn").addEventListener("click",function(){
   .then(function(){
     var salt=crypto.getRandomValues(new Uint8Array(16));
     return deriveKey(np,salt,KDF_ITER).then(function(newKey){
-      state.key=newKey;
+      state.key=newKey;state.pw=np;
       state.blob.kdf={name:"PBKDF2",hash:"SHA-256",iterations:KDF_ITER,salt:b64enc(salt)};
       return persist();
     });
   }).then(function(){
     btn.disabled=false;btn.textContent="Ganti Password";
-    renderSettings();toast("Password tim berhasil diganti. WAJIB Simpan Database & upload ulang vault.json ke GitHub — setelah itu password lama tidak berlaku dan semua anggota memakai password baru.");
+    renderSettings();toast(sb.linked
+      ?"Password tim berhasil diganti & database dienkripsi ulang, disinkronkan realtime ke Supabase. Semua anggota harus memakai password baru; yang sedang login akan diminta login ulang."
+      :"Password tim berhasil diganti. WAJIB Simpan Database & upload ulang vault.json ke GitHub — setelah itu password lama tidak berlaku dan semua anggota memakai password baru.");
   }).catch(function(){
     btn.disabled=false;btn.textContent="Ganti Password";
     showErr("changePwErr","Password tim saat ini salah. Password tidak diganti.");
@@ -2290,10 +2449,14 @@ $("importFile").addEventListener("change",function(){
             return decryptVault(key,rec).then(function(vault){
               if(!vault||!Array.isArray(vault.items)||!Array.isArray(vault.folders))
                 throw new Error("Isi database tidak valid.");
-              state.blob=rec;state.key=key;state.vault=vault;
-              state.dbSource="file";state.dirty=true;
+              state.blob=rec;state.key=key;state.pw=pw;state.vault=vault;
+              if(!sb.linked)state.dbSource="file";
+              state.dirty=true;
               renderAll();renderSettings();updateSaveBar();
-              toast("Database dari file dibuka (ID tim \""+rec.teamId+"\"). Simpan & upload vault.json ke GitHub bila versi ini yang mau dipakai tim.");
+              if(sb.linked)queueSbSync();
+              toast(sb.linked
+                ?"Database dari file dibuka (ID tim \""+rec.teamId+"\") dan disinkronkan realtime ke Supabase sebagai versi tim terbaru."
+                :"Database dari file dibuka (ID tim \""+rec.teamId+"\"). Simpan & upload vault.json ke GitHub bila versi ini yang mau dipakai tim.");
             });
           }).catch(function(err){
             if(err&&/tidak valid/.test(err.message))throw err;
@@ -2385,26 +2548,623 @@ $("ghSaveBtn").addEventListener("click",function(){
   });
 });
 
-/* ---------- Init: cari vault.json di folder yang sama ----------
-   Ketemu & valid -> layar login tim. Tidak ketemu (404 / bukan JSON
-   database, mis. database belum diupload) -> layar Buat Database Tim. */
+/* ---------- Supabase Realtime (opsional) ----------
+   Klien mandiri tanpa CDN: REST PostgREST untuk baca/tulis baris
+   id='team' di tabel vault_store + WebSocket Phoenix untuk
+   postgres_changes. Payload = database terenkripsi yang sama seperti
+   vault.json; plaintext tidak pernah dikirim ke server. */
+var SB_SQL=[
+"-- Vault Tim CCTV — SQL setup Supabase (jalankan sekali di SQL Editor)",
+"create table if not exists public.vault_store (",
+"  id text primary key,",
+"  payload jsonb not null,",
+"  version bigint not null default 1,",
+"  updated_at timestamptz not null default now()",
+");",
+"",
+"alter table public.vault_store enable row level security;",
+"alter table public.vault_store replica identity full;",
+"",
+"grant select, insert, update on public.vault_store to anon;",
+"",
+"drop policy if exists \"vault_store anon select\" on public.vault_store;",
+"create policy \"vault_store anon select\" on public.vault_store",
+"  for select to anon using (id = 'team');",
+"",
+"drop policy if exists \"vault_store anon insert\" on public.vault_store;",
+"create policy \"vault_store anon insert\" on public.vault_store",
+"  for insert to anon",
+"  with check (id = 'team' and payload ->> 'format' = 'vault-tim-cctv');",
+"",
+"drop policy if exists \"vault_store anon update\" on public.vault_store;",
+"create policy \"vault_store anon update\" on public.vault_store",
+"  for update to anon",
+"  using (id = 'team')",
+"  with check (id = 'team' and payload ->> 'format' = 'vault-tim-cctv');",
+"-- Sengaja TIDAK ada policy delete: baris database tim tidak bisa dihapus anon.",
+"",
+"do $$",
+"begin",
+"  alter publication supabase_realtime add table public.vault_store;",
+"exception when duplicate_object then null;",
+"end $$;"
+].join("\n");
+
+var sb={
+  config:null,        // {url, anonKey}
+  configSource:null,  // "browser" | "file" | "embedded"
+  linked:false,       // database sesi ini terhubung ke baris Supabase
+  version:0,          // version server terakhir yang diketahui
+  status:"unconfigured",
+  statusNote:"",
+  lastSavedAt:null,
+  pending:false,      // ada perubahan lokal belum terkirim
+  saving:false,
+  syncAgain:false,
+  editSeq:0,
+  lastSentCipher:null,
+  conflict:null,      // {serverRow, localPayload}
+  ws:null, wsRef:0, joinRef:null, heartbeat:null, reconnectTimer:null,
+  reconnectDelay:2000, syncTimer:null, retryTimer:null
+};
+function sbStoreGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sbStoreSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function sbStoreDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function normalizeSbConfig(raw){
+  if(!raw)return null;
+  var url=String(raw.url||raw.projectUrl||"").trim().replace(/\/+$/,"");
+  var key=String(raw.anonKey||raw.anon_key||raw.publishableKey||"").trim();
+  if(!url||!key)return null;
+  var parsed;
+  try{parsed=new URL(url)}catch(e){return null}
+  var local=/^(localhost|127\.0\.0\.1)$/.test(parsed.hostname);
+  if(parsed.protocol!=="https:"&&!(local&&parsed.protocol==="http:"))return null;
+  if(/^sb_secret_/.test(key))return{error:"Itu secret/service key — JANGAN dipakai di web. Pakai anon public / publishable key dari Project Settings → API."};
+  return{url:url,anonKey:key};
+}
+function sbStatusLabel(){
+  switch(sb.status){
+    case "connected":return"Terhubung realtime";
+    case "saving":return"Menyimpan…";
+    case "saved":return"Tersimpan "+(sb.lastSavedAt?sb.lastSavedAt.toLocaleTimeString("id-ID",{hour12:false}):"");
+    case "offline":return sb.pending?"Offline — perubahan menunggu":"Offline";
+    case "connecting":return"Menghubungkan…";
+    case "conflict":return"Konflik versi — perlu pilihan";
+    case "error":return"Supabase bermasalah";
+    case "configured":return"Terkonfigurasi — belum terhubung database";
+    default:return sb.config?"Belum terhubung":"Mode vault.json";
+  }
+}
+function renderRtPills(){
+  var label=sbStatusLabel();
+  var cls="rt-pill"+((sb.status==="connected"||sb.status==="saved")?" on"
+    :(sb.status==="saving"||sb.status==="connecting"||sb.status==="configured")?" busy"
+    :(sb.status==="offline"||sb.status==="conflict"||sb.status==="error")?" off":"");
+  [["rtPill","rtText"],["authRtPill","authRtText"],["setRtPill","setRtText"]].forEach(function(pair){
+    var pill=$(pair[0]),text=$(pair[1]);
+    if(pill&&text){pill.className=cls;text.textContent=label}
+  });
+  var note=sb.statusNote?(" "+sb.statusNote):"";
+  ["authSbStatus","setSbStatus"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    if(!sb.config){el.innerHTML="Belum ada konfigurasi Supabase di browser ini. Ikuti panduan di atas, atau lewati — mode <span class='mono'>vault.json</span> GitHub tetap jalan.";return}
+    el.innerHTML="Status: <b>"+esc(label)+"</b> · Project: <span class='mono'>"+esc(sb.config.url)+"</span>"+
+      (sb.linked?" · database tim versi <b>"+esc(sb.version)+"</b>":"")+
+      " · konfigurasi dari "+esc(sb.configSource==="file"?"file supabase-config.json di repo":sb.configSource==="embedded"?"kode web (ditanam admin)":"browser ini")+"." + esc(note);
+  });
+  var cb=$("conflictBar");
+  if(cb){
+    cb.classList.toggle("hidden",!sb.conflict);
+    if(sb.conflict){
+      $("conflictMsg").innerHTML="<b>Konflik versi.</b> Server sudah di versi "+esc(sb.conflict.serverRow.version)+
+        " (diubah anggota lain), sedangkan perubahanmu dibuat dari versi lebih lama. Tidak ada yang ditimpa diam-diam. "+
+        "<b>Muat Versi Server</b> membuang perubahan lokalmu; <b>Timpa Server</b> menjadikan versi kamu yang berlaku untuk semua.";
+    }
+  }
+}
+function sbSetStatus(status,note){
+  sb.status=status;sb.statusNote=note||"";renderRtPills();
+}
+function fillSbInputs(prefix){
+  var u=$(prefix+"SbUrl"),k=$(prefix+"SbKey");
+  if(u)u.value=sb.config?sb.config.url:"";
+  if(k)k.value=sb.config?sb.config.anonKey:"";
+}
+function readSbInputs(prefix){
+  return normalizeSbConfig({url:$(prefix+"SbUrl").value,anonKey:$(prefix+"SbKey").value});
+}
+function sbHeaders(cfg,extra){
+  var h={"apikey":cfg.anonKey,"Content-Type":"application/json"};
+  /* Legacy anon key berbentuk JWT: kirim juga sebagai Bearer.
+     Publishable key (sb_publishable_…) cukup lewat header apikey. */
+  if(/^eyJ/.test(cfg.anonKey))h["Authorization"]="Bearer "+cfg.anonKey;
+  if(extra)Object.keys(extra).forEach(function(k){h[k]=extra[k]});
+  return h;
+}
+function sbHttpError(status,data){
+  var msg=(data&&(data.message||data.hint||data.code))||"";
+  if(status===404||/PGRST205|42P01|vault_store/.test(String(msg)))
+    return new Error("Tabel vault_store belum ditemukan. Jalankan SQL setup sekali di Supabase SQL Editor, lalu Tes Koneksi lagi.");
+  if(status===401||status===403)
+    return new Error("Supabase menolak kunci ("+status+"). Pastikan yang ditempel Project URL + anon public/publishable key yang benar, dan SQL setup (RLS) sudah dijalankan.");
+  return new Error("Supabase error "+status+(msg?": "+msg:"")+".");
+}
+function sbFetchRow(cfg){
+  cfg=cfg||sb.config;
+  return fetch(cfg.url+"/rest/v1/vault_store?id=eq.team&select=id,payload,version,updated_at",
+    {headers:sbHeaders(cfg),cache:"no-store"})
+  .then(function(r){
+    return r.json().catch(function(){return null}).then(function(data){
+      if(!r.ok)throw sbHttpError(r.status,data);
+      var row=Array.isArray(data)?data[0]:null;
+      if(row)row.version=Number(row.version)||0;
+      return row||null;
+    });
+  }).catch(function(err){
+    if(err instanceof TypeError)throw new Error("Tidak bisa menghubungi Supabase (jaringan/CORS/Project URL salah). Periksa koneksi dan Project URL-nya.");
+    throw err;
+  });
+}
+function sbWriteRow(method,query,body){
+  return fetch(sb.config.url+"/rest/v1/vault_store"+query,{
+    method:method,
+    headers:sbHeaders(sb.config,{"Prefer":"return=representation"}),
+    body:JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){return null}).then(function(data){
+      if(!r.ok)throw sbHttpError(r.status,data);
+      return Array.isArray(data)?data:[];
+    });
+  }).catch(function(err){
+    if(err instanceof TypeError)throw new Error("offline");
+    throw err;
+  });
+}
+/* --- WebSocket Realtime (Phoenix channel, postgres_changes) --- */
+function sbConnectRealtime(){
+  if(!sb.config||sb.ws)return;
+  var wsUrl=sb.config.url.replace(/^http/,"ws")+
+    "/realtime/v1/websocket?apikey="+encodeURIComponent(sb.config.anonKey)+"&vsn=1.0.0";
+  var ws;
+  try{ws=new WebSocket(wsUrl)}catch(e){sbScheduleReconnect();return}
+  sb.ws=ws;
+  if(sb.status!=="saving"&&sb.status!=="conflict")sbSetStatus("connecting");
+  ws.onopen=function(){
+    sb.reconnectDelay=2000;
+    var joinPayload={config:{broadcast:{self:false},presence:{key:""},
+      postgres_changes:[{event:"*",schema:"public",table:"vault_store",filter:"id=eq.team"}]}};
+    if(/^eyJ/.test(sb.config.anonKey))joinPayload.access_token=sb.config.anonKey;
+    sb.joinRef=String(++sb.wsRef);
+    ws.send(JSON.stringify({topic:"realtime:vault-tim-cctv",event:"phx_join",
+      payload:joinPayload,ref:sb.joinRef}));
+    clearInterval(sb.heartbeat);
+    sb.heartbeat=setInterval(function(){
+      if(ws.readyState===1)ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",
+        payload:{},ref:String(++sb.wsRef)}));
+    },25000);
+  };
+  ws.onmessage=function(ev){
+    var msg;
+    try{msg=JSON.parse(ev.data)}catch(e){return}
+    if(msg.event==="phx_reply"&&msg.ref===sb.joinRef){
+      if(msg.payload&&msg.payload.status==="ok"){
+        if(sb.status!=="saving"&&sb.status!=="conflict")
+          sbSetStatus(sb.linked?"connected":"configured");
+        if(sb.pending&&sb.linked)queueSbSync();
+      }else{
+        sbSetStatus("error","Channel realtime ditolak — pastikan SQL setup sudah dijalankan (publication supabase_realtime). Data tetap bisa dimuat ulang manual.");
+      }
+      return;
+    }
+    if(msg.event==="postgres_changes"&&msg.payload&&msg.payload.data){
+      var rec=msg.payload.data.record;
+      if(rec&&rec.id==="team")handleRemoteRow({payload:rec.payload,version:Number(rec.version)||0,updated_at:rec.updated_at});
+    }
+  };
+  ws.onclose=function(){
+    if(sb.ws===ws)sb.ws=null;
+    clearInterval(sb.heartbeat);
+    if(sb.config){
+      sbSetStatus(sb.pending?"offline":"connecting");
+      sbScheduleReconnect();
+    }
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+}
+function sbScheduleReconnect(){
+  if(!sb.config||sb.reconnectTimer)return;
+  sb.reconnectTimer=setTimeout(function(){
+    sb.reconnectTimer=null;sbConnectRealtime();
+  },sb.reconnectDelay);
+  sb.reconnectDelay=Math.min(sb.reconnectDelay*2,30000);
+}
+function sbDisconnect(){
+  clearTimeout(sb.reconnectTimer);sb.reconnectTimer=null;
+  clearInterval(sb.heartbeat);
+  if(sb.ws){var ws=sb.ws;sb.ws=null;try{ws.close()}catch(e){}}
+}
+/* --- Menerapkan update dari anggota lain --- */
+function decryptWithTeamPw(payload){
+  if(state.key&&state.blob&&payload.kdf&&state.blob.kdf&&
+     payload.kdf.salt===state.blob.kdf.salt){
+    return decryptVault(state.key,payload).then(function(vault){
+      return{key:state.key,vault:vault};
+    });
+  }
+  if(!state.pw)return Promise.reject(new Error("locked"));
+  return deriveKey(state.pw,b64dec(payload.kdf.salt),payload.kdf.iterations||KDF_ITER)
+    .then(function(key){
+      return decryptVault(key,payload).then(function(vault){
+        return{key:key,vault:vault};
+      });
+    });
+}
+function applyRemoteRow(row,quiet){
+  var payload=normalizeDatabase(row.payload);
+  return decryptWithTeamPw(payload).then(function(res){
+    if(!res.vault||!Array.isArray(res.vault.items)||!Array.isArray(res.vault.folders))
+      throw new Error("bad vault");
+    state.blob=payload;state.key=res.key;state.vault=res.vault;
+    sb.version=row.version;sb.linked=true;state.dbSource="supabase";
+    state.dirty=false;sb.pending=false;sb.conflict=null;
+    sbStoreDel(SB_PENDING_KEY);
+    renderAll();updateSaveBar();
+    if(!$("detailModal").classList.contains("hidden")&&state.detailItemId){
+      if(findItem(state.detailItemId))openDetail(state.detailItemId);else closeModal();
+    }
+    if(sb.status!=="saving")sbSetStatus("connected");
+    if(!quiet)toast("Data diperbarui realtime dari anggota tim (versi "+row.version+").");
+  }).catch(function(){
+    lockVault("Password tim tampaknya sudah diganti anggota lain. Login lagi dengan password tim terbaru.");
+  });
+}
+function handleRemoteRow(row){
+  if(!row||!isValidDatabase(row.payload))return;
+  if(row.version<=sb.version)return;
+  if(row.payload.ciphertext&&row.payload.ciphertext===sb.lastSentCipher){
+    sb.version=row.version;return; /* echo perubahan sendiri */
+  }
+  if(!state.vault){
+    /* Layar login: perbarui salinan database agar login membuka versi terbaru */
+    state.blob=normalizeDatabase(row.payload);
+    sb.version=row.version;sb.linked=true;state.dbSource="supabase";
+    var lead=$("loginLead");
+    if(lead&&!$("loginForm").classList.contains("hidden")){
+      lead.innerHTML="Database tim realtime ditemukan di <b style='color:var(--text)'>Supabase</b> (versi "+esc(sb.version)+"). Masuk dengan <b style='color:var(--text)'>ID + password tim bersama</b> — perubahan anggota lain langsung terlihat tanpa refresh.";
+      if(!$("loginId").value)$("loginId").value=state.blob.teamId;
+    }
+    sbSetStatus("connected");
+    return;
+  }
+  if(state.dirty||sb.pending||sb.saving||sb.conflict){
+    sb.conflict={serverRow:row,localPayload:JSON.parse(JSON.stringify(state.blob))};
+    sbSetStatus("conflict");
+    updateSaveBar();
+    toast("Anggota lain mengubah database (versi "+row.version+"). Perubahanmu tidak ditimpa — pilih cara menyelesaikan konflik di bar merah.");
+    return;
+  }
+  applyRemoteRow(row);
+}
+/* --- Menulis perubahan lokal ke Supabase (cek version anti-konflik) --- */
+function queueSbSync(){
+  if(!sb.config||!sb.linked||!state.blob)return;
+  sb.pending=true;sb.editSeq++;
+  sbStoreSet(SB_PENDING_KEY,JSON.stringify({
+    payload:state.blob,baseVersion:sb.version,savedAt:new Date().toISOString()}));
+  if(sb.conflict){renderRtPills();return}
+  if(!navigator.onLine){sbSetStatus("offline");updateSaveBar();return}
+  sbSetStatus("saving");
+  clearTimeout(sb.syncTimer);
+  sb.syncTimer=setTimeout(syncSbNow,350);
+}
+function syncSbNow(){
+  if(!sb.config||!sb.linked||sb.conflict)return Promise.resolve();
+  if(sb.saving){sb.syncAgain=true;return Promise.resolve()}
+  if(!navigator.onLine){sbSetStatus("offline");return Promise.resolve()}
+  sb.saving=true;sbSetStatus("saving");
+  var base=sb.version,seq=sb.editSeq;
+  var payload=JSON.parse(JSON.stringify(state.blob));
+  sb.lastSentCipher=payload.ciphertext;
+  return sbWriteRow("PATCH","?id=eq.team&version=eq."+base,{
+    payload:payload,version:base+1,updated_at:new Date().toISOString()
+  }).then(function(rows){
+    sb.saving=false;
+    if(rows.length===1){
+      sb.version=base+1;sb.lastSavedAt=new Date();
+      if(sb.editSeq===seq){
+        sb.pending=false;state.dirty=false;sbStoreDel(SB_PENDING_KEY);
+        sbSetStatus("saved");
+      }else{
+        sbSetStatus("saving");
+      }
+      updateSaveBar();
+      if(sb.syncAgain||sb.editSeq!==seq){sb.syncAgain=false;return syncSbNow()}
+      return;
+    }
+    /* 0 baris terupdate = version server sudah berubah -> konflik */
+    return sbFetchRow().then(function(row){
+      if(row){
+        sb.conflict={serverRow:row,localPayload:payload};
+        sbSetStatus("conflict");updateSaveBar();
+        toast("Konflik versi: database di server sudah berubah oleh anggota lain. Perubahanmu tidak ditimpakan diam-diam — pilih di bar merah.");
+      }
+    });
+  }).catch(function(err){
+    sb.saving=false;
+    if(err&&err.message==="offline"){
+      sbSetStatus("offline");
+      clearTimeout(sb.retryTimer);
+      sb.retryTimer=setTimeout(function(){if(sb.pending)syncSbNow()},8000);
+    }else{
+      sbSetStatus("error",(err&&err.message)||"");
+      toast("Gagal menyimpan ke Supabase: "+((err&&err.message)||"error tidak dikenal")+" Perubahan tetap antre di browser ini.");
+    }
+    updateSaveBar();
+  });
+}
+$("conflictLoadBtn").addEventListener("click",function(){
+  if(!sb.conflict)return;
+  var row=sb.conflict.serverRow;
+  sb.conflict=null;sb.pending=false;state.dirty=false;
+  sbStoreDel(SB_PENDING_KEY);
+  applyRemoteRow(row,true).then(function(){
+    toast("Versi server dimuat (versi "+row.version+"). Perubahan lokal yang konflik dibuang.");
+    updateSaveBar();
+  });
+});
+$("conflictForceBtn").addEventListener("click",function(){
+  if(!sb.conflict)return;
+  var local=sb.conflict.localPayload,serverVersion=sb.conflict.serverRow.version;
+  sb.conflict=null;
+  decryptWithTeamPw(local).then(function(res){
+    state.blob=normalizeDatabase(local);state.key=res.key;state.vault=res.vault;
+    sb.version=serverVersion;sb.linked=true;state.dbSource="supabase";
+    state.dirty=true;sb.pending=true;
+    renderAll();updateSaveBar();
+    toast("Versi kamu ditimpakan ke server sebagai versi terbaru untuk semua anggota.");
+    return syncSbNow();
+  }).catch(function(){
+    toast("Versi lokal tidak bisa dibuka dengan password saat ini. Muat versi server, lalu login ulang bila password tim berubah.");
+    sbSetStatus("conflict");
+  });
+});
+function checkPendingAfterLogin(){
+  if(!sb.config||!sb.linked)return;
+  var raw=sbStoreGet(SB_PENDING_KEY);
+  if(!raw)return;
+  var queue;
+  try{queue=JSON.parse(raw)}catch(e){sbStoreDel(SB_PENDING_KEY);return}
+  if(!queue||!isValidDatabase(queue.payload)){sbStoreDel(SB_PENDING_KEY);return}
+  if(queue.payload.ciphertext===state.blob.ciphertext){sbStoreDel(SB_PENDING_KEY);return}
+  if(queue.baseVersion===sb.version){
+    decryptWithTeamPw(queue.payload).then(function(res){
+      state.blob=normalizeDatabase(queue.payload);
+      state.key=res.key;state.vault=res.vault;state.dirty=true;
+      renderAll();updateSaveBar();
+      toast("Ada perubahan offline dari sesi sebelumnya — menyinkronkannya ke Supabase sekarang.");
+      queueSbSync();
+    }).catch(function(){sbStoreDel(SB_PENDING_KEY)});
+  }else{
+    sb.conflict={serverRow:{payload:JSON.parse(JSON.stringify(state.blob)),version:sb.version},
+      localPayload:queue.payload};
+    sb.pending=true;sbSetStatus("conflict");updateSaveBar();
+    toast("Perubahan offline sesi sebelumnya konflik dengan versi server terbaru. Pilih cara menyelesaikannya di bar merah.");
+  }
+}
+window.addEventListener("online",function(){
+  if(sb.config){sbConnectRealtime();if(sb.pending&&sb.linked&&!sb.conflict)syncSbNow()}
+});
+window.addEventListener("offline",function(){
+  if(sb.config)sbSetStatus("offline");
+});
+/* --- Konfigurasi: tes, simpan, ekspor, hapus, migrasi --- */
+function sbTestConnection(prefix){
+  var cfg=readSbInputs(prefix);
+  if(!cfg)return toast("Isi Project URL (https://…supabase.co) dan anon key yang valid dulu.");
+  if(cfg.error)return toast(cfg.error);
+  toast("Menghubungi Supabase…");
+  return sbFetchRow(cfg).then(function(row){
+    toast(row
+      ?"Koneksi OK. Tabel vault_store ada dan database tim sudah terisi (versi "+row.version+"). Klik Simpan Konfigurasi."
+      :"Koneksi OK. Tabel vault_store ada tapi masih kosong — setelah Simpan Konfigurasi, admin pertama upload database saat ini ke Supabase (Settings), atau buat database tim baru.");
+  }).catch(function(err){toast(err.message)});
+}
+function sbSaveConfig(prefix){
+  var cfg=readSbInputs(prefix);
+  if(!cfg)return toast("Isi Project URL (https://…supabase.co) dan anon key yang valid dulu.");
+  if(cfg.error)return toast(cfg.error);
+  var changed=!sb.config||sb.config.url!==cfg.url||sb.config.anonKey!==cfg.anonKey;
+  sb.config=cfg;sb.configSource="browser";
+  sbStoreSet(SB_LS_KEY,JSON.stringify(cfg));
+  fillSbInputs("auth");fillSbInputs("set");
+  if(changed){sbDisconnect();sb.linked=false;sb.version=0;sb.conflict=null}
+  sbSetStatus("connecting");
+  return sbFetchRow().then(function(row){
+    sbConnectRealtime();
+    if(row&&isValidDatabase(row.payload)){
+      if(!state.vault){
+        state.blob=normalizeDatabase(row.payload);
+        sb.version=row.version;sb.linked=true;state.dbSource="supabase";
+        showAuth();
+        toast("Konfigurasi tersimpan. Database tim realtime ditemukan (versi "+row.version+") — login dengan ID + password tim.");
+      }else if(state.blob&&row.payload.ciphertext===state.blob.ciphertext){
+        sb.version=row.version;sb.linked=true;state.dbSource="supabase";
+        sbSetStatus("connected");updateSaveBar();
+        toast("Konfigurasi tersimpan dan database sesi ini sudah sama dengan server (versi "+row.version+"). Mode realtime aktif.");
+      }else{
+        sbSetStatus("configured","Database tim sudah ada di server (versi "+row.version+") tapi berbeda dengan sesi ini. Untuk memakai versi server: kunci vault lalu login lagi. Untuk menimpa server dengan sesi ini: Settings → Upload Database Saat Ini ke Supabase.");
+        updateSaveBar();
+        toast("Konfigurasi tersimpan. Database di server berbeda dengan sesi ini — lihat catatan status di Settings sebelum menimpa apa pun.");
+      }
+    }else{
+      sbSetStatus("configured","Tabel vault_store masih kosong.");
+      updateSaveBar();
+      toast(state.vault
+        ?"Konfigurasi tersimpan. Tabel masih kosong — klik Upload Database Saat Ini ke Supabase untuk mengaktifkan realtime."
+        :"Konfigurasi tersimpan. Tabel masih kosong — buat database tim di form ini (otomatis terupload ke Supabase), atau login dari vault.json lalu upload dari Settings.");
+    }
+  }).catch(function(err){
+    sbSetStatus("error",err.message);
+    toast("Konfigurasi tersimpan di browser, tapi koneksi gagal: "+err.message);
+  });
+}
+function sbInsertNewDatabase(){
+  return sbFetchRow().then(function(row){
+    if(row)throw new Error("database tim sudah ada di Supabase (versi "+row.version+"). Kunci vault lalu login dengan ID + password tim yang sudah ada, jangan buat database baru.");
+    return sbWriteRow("POST","",{id:"team",payload:state.blob,version:1,
+      updated_at:new Date().toISOString()});
+  }).then(function(){
+    sb.linked=true;sb.version=1;state.dbSource="supabase";state.dirty=false;
+    sbConnectRealtime();updateSaveBar();
+  });
+}
+function sbUploadCurrent(){
+  if(!sb.config)return toast("Simpan konfigurasi Supabase dulu (Project URL + anon key), baru upload database.");
+  if(!state.blob||!state.vault)return toast("Login dulu sebelum upload database ke Supabase.");
+  var btn=$("sbUploadBtn");btn.disabled=true;btn.textContent="Mengupload ke Supabase…";
+  function done(msg){
+    btn.disabled=false;btn.textContent="Upload Database Saat Ini ke Supabase";
+    sbConnectRealtime();updateSaveBar();toast(msg);
+  }
+  function fail(err){
+    btn.disabled=false;btn.textContent="Upload Database Saat Ini ke Supabase";
+    toast("Upload ke Supabase gagal: "+err.message);
+  }
+  sbFetchRow().then(function(row){
+    if(!row){
+      return sbWriteRow("POST","",{id:"team",payload:state.blob,version:1,
+        updated_at:new Date().toISOString()}).then(function(){
+        sb.linked=true;sb.version=1;state.dbSource="supabase";
+        state.dirty=false;sb.pending=false;sbStoreDel(SB_PENDING_KEY);
+        done("Database tim terupload ke Supabase (versi 1). Mode realtime aktif — perubahan berikutnya langsung terlihat anggota lain.");
+      });
+    }
+    if(row.payload&&row.payload.ciphertext===state.blob.ciphertext){
+      sb.linked=true;sb.version=row.version;state.dbSource="supabase";
+      state.dirty=false;sb.pending=false;sbStoreDel(SB_PENDING_KEY);
+      done("Database sesi ini sudah sama dengan server (versi "+row.version+"). Mode realtime aktif.");
+      return;
+    }
+    btn.disabled=false;btn.textContent="Upload Database Saat Ini ke Supabase";
+    openConfirm("Timpa Database di Supabase?",
+      "Di Supabase sudah ada database tim versi "+row.version+" yang berbeda dengan sesi ini. Mengupload sesi ini akan menimpanya untuk semua anggota (dengan cek versi, jadi tidak menimpa perubahan yang masuk setelah ini). Lanjutkan hanya bila sesi ini memang versi yang benar.",
+      "Ya, Timpa Server",true,function(){
+        return sbWriteRow("PATCH","?id=eq.team&version=eq."+row.version,{
+          payload:state.blob,version:row.version+1,updated_at:new Date().toISOString()
+        }).then(function(rows){
+          if(rows.length!==1)throw new Error("versi server berubah barusan — coba lagi setelah memeriksa data terbaru.");
+          sb.linked=true;sb.version=row.version+1;state.dbSource="supabase";
+          state.dirty=false;sb.pending=false;sb.conflict=null;sbStoreDel(SB_PENDING_KEY);
+          sbConnectRealtime();updateSaveBar();
+          toast("Database sesi ini terupload ke Supabase (versi "+sb.version+"). Mode realtime aktif untuk semua anggota.");
+        });
+      });
+  }).catch(fail);
+}
+function sbCopySql(){
+  var done=function(){toast("SQL setup disalin. Paste di Supabase → SQL Editor → New query → Run (sekali saja).")};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SB_SQL).then(done).catch(function(){fallbackCopy(SB_SQL);done()});
+  }else{fallbackCopy(SB_SQL);done()}
+}
+$("authSbTestBtn").addEventListener("click",function(){sbTestConnection("auth")});
+$("setSbTestBtn").addEventListener("click",function(){sbTestConnection("set")});
+$("authSbSaveBtn").addEventListener("click",function(){sbSaveConfig("auth")});
+$("setSbSaveBtn").addEventListener("click",function(){sbSaveConfig("set")});
+$("authSbCopySqlBtn").addEventListener("click",sbCopySql);
+$("setSbCopySqlBtn").addEventListener("click",sbCopySql);
+$("sbUploadBtn").addEventListener("click",sbUploadCurrent);
+$("sbExportConfigBtn").addEventListener("click",function(){
+  var cfg=sb.config||readSbInputs("set");
+  if(!cfg||cfg.error)return toast("Isi & simpan konfigurasi Supabase dulu sebelum ekspor.");
+  var blob=new Blob([JSON.stringify({url:cfg.url,anonKey:cfg.anonKey},null,2)+"\n"],
+    {type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=SB_CONFIG_FILE;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  toast("supabase-config.json diunduh. Upload file itu ke repo GitHub di folder yang sama dengan index.html agar semua anggota otomatis terhubung realtime.");
+});
+$("sbRemoveConfigBtn").addEventListener("click",function(){
+  sbStoreDel(SB_LS_KEY);
+  sbDisconnect();
+  sb.config=null;sb.configSource=null;sb.linked=false;sb.version=0;
+  sb.pending=false;sb.conflict=null;
+  if(state.dbSource==="supabase")state.dbSource="github";
+  fillSbInputs("auth");fillSbInputs("set");
+  sbSetStatus("unconfigured");updateSaveBar();
+  toast("Konfigurasi Supabase dihapus dari browser ini. Mode vault.json GitHub tetap jalan. (File supabase-config.json di repo, bila ada, tidak ikut terhapus.)");
+});
+function initSbConfig(){
+  $("authSbSql").textContent=SB_SQL;
+  $("setSbSql").textContent=SB_SQL;
+  var local=null;
+  try{local=normalizeSbConfig(JSON.parse(sbStoreGet(SB_LS_KEY)||"null"))}catch(e){}
+  if(local&&!local.error){sb.config=local;sb.configSource="browser"}
+  else{
+    var embedded=normalizeSbConfig(EMBEDDED_SUPABASE);
+    if(embedded&&!embedded.error){sb.config=embedded;sb.configSource="embedded"}
+  }
+  fillSbInputs("auth");fillSbInputs("set");
+  if(sb.config){sbSetStatus("connecting");return Promise.resolve()}
+  /* Belum ada konfigurasi lokal/tertanam: cari supabase-config.json
+     di folder yang sama (diupload admin ke repo). */
+  return fetch(SB_CONFIG_FILE+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("none");return r.json()})
+    .then(function(raw){
+      var cfg=normalizeSbConfig(raw);
+      if(cfg&&!cfg.error){
+        sb.config=cfg;sb.configSource="file";
+        fillSbInputs("auth");fillSbInputs("set");
+        sbSetStatus("connecting");
+      }
+    }).catch(function(){renderRtPills()});
+}
+
+/* ---------- Init ----------
+   1) Konfigurasi Supabase (browser / supabase-config.json / tertanam):
+      bila baris database tim ada di Supabase -> layar login realtime.
+   2) Fallback: vault.json di folder yang sama -> layar login tim.
+   3) Tidak ada keduanya -> layar Buat Database Tim (+ panduan Supabase). */
 (function init(){
   $("authLoading").classList.remove("hidden");
-  fetch(DB_FILE+"?t="+Date.now(),{cache:"no-store"})
-    .then(function(r){
-      if(!r.ok)throw new Error("not-found");
-      return r.json();
-    })
-    .then(function(rec){
-      if(!isValidDatabase(rec))throw new Error("not-a-database");
-      state.blob=normalizeDatabase(rec);
-      state.dbSource="github";state.dirty=false;
-      showAuth();
-    })
-    .catch(function(){
-      state.blob=null;state.dbSource=null;state.dirty=false;
-      showAuth();
+  $("authLoading").innerHTML="Memeriksa database tim (Supabase realtime / <span class='mono'>vault.json</span>)…";
+  function loadVaultJson(){
+    return fetch(DB_FILE+"?t="+Date.now(),{cache:"no-store"})
+      .then(function(r){
+        if(!r.ok)throw new Error("not-found");
+        return r.json();
+      })
+      .then(function(rec){
+        if(!isValidDatabase(rec))throw new Error("not-a-database");
+        state.blob=normalizeDatabase(rec);
+        state.dbSource="github";state.dirty=false;
+        showAuth();
+      })
+      .catch(function(){
+        state.blob=null;state.dbSource=null;state.dirty=false;
+        showAuth();
+      });
+  }
+  initSbConfig().then(function(){
+    if(!sb.config)return loadVaultJson();
+    return sbFetchRow().then(function(row){
+      sbConnectRealtime();
+      if(row&&isValidDatabase(row.payload)){
+        state.blob=normalizeDatabase(row.payload);
+        sb.version=row.version;sb.linked=true;
+        state.dbSource="supabase";state.dirty=false;
+        sbSetStatus("connected");
+        showAuth();
+        return;
+      }
+      sbSetStatus("configured","Tabel vault_store masih kosong — database tim belum diupload ke Supabase.");
+      return loadVaultJson();
+    }).catch(function(err){
+      sbSetStatus(navigator.onLine?"error":"offline",err.message);
+      return loadVaultJson();
     });
+  });
 })();
 </script>
 </body>
