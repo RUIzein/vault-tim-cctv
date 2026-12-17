@@ -1249,6 +1249,9 @@ function folderName(id){
   return f?f.name:"Tanpa Folder";
 }
 function filteredItems(){
+  if(state.filter.kind==="type"&&state.filter.value!=="login"){
+    state.filter={kind:"all",value:null};
+  }
   var q=state.search.trim().toLowerCase();
   return state.vault.items.filter(function(it){
     if(state.filter.kind==="fav"&&!it.favorite)return false;
@@ -1276,16 +1279,20 @@ function isActive(kind,value){
   return state.filter.kind===kind&&state.filter.value===value;
 }
 function renderFilters(){
+  /* Menu filter Kartu/Identitas/Catatan Aman/Kunci SSH dihilangkan;
+     hanya Semua Item, Favorit, Login, lalu Folders. Item bertipe
+     tersebut tetap ada dan tampil di Semua Item / foldernya. */
+  if(state.filter.kind==="type"&&state.filter.value!=="login"){
+    state.filter={kind:"all",value:null};
+  }
   var items=state.vault.items;
   function cnt(fn){return items.filter(fn).length}
   var rows=[
     {kind:"all",value:null,label:"Semua Item",icon:typeIcon("note"),n:items.length},
-    {kind:"fav",value:null,label:"Favorit",icon:STAR,n:cnt(function(i){return i.favorite})}
+    {kind:"fav",value:null,label:"Favorit",icon:STAR,n:cnt(function(i){return i.favorite})},
+    {kind:"type",value:"login",label:TYPES.login.label,icon:typeIcon("login"),
+      n:cnt(function(i){return i.type==="login"})}
   ];
-  Object.keys(TYPES).forEach(function(t){
-    rows.push({kind:"type",value:t,label:TYPES[t].label,icon:typeIcon(t),
-      n:cnt(function(i){return i.type===t})});
-  });
   $("typeFilters").innerHTML=rows.map(function(r){
     return '<button class="f-item'+(isActive(r.kind,r.value)?" active":"")+
       '" data-filter-kind="'+r.kind+'" data-filter-value="'+esc(r.value||"")+'">'+
