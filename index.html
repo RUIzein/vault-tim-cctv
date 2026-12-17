@@ -55,6 +55,8 @@
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   .btn.primary:hover{background:#a5d1fd}
   .btn.danger{background:var(--danger-bg);border-color:#5c2b3a;color:var(--danger)}
+  .btn.logout{background:var(--danger-bg);border-color:#7a3548;color:#ffc4bd;font-weight:700;min-height:42px;white-space:nowrap}
+  .btn.logout:hover{background:#4a2433;color:#ffd9d3}
   .btn.ghost{background:transparent}
   .btn.block{width:100%;margin-top:20px;padding:12px}
   .btn.small{padding:6px 12px;font-size:13.5px;min-height:36px}
@@ -348,9 +350,9 @@
           <div class="rl">Akun Bersama Tim</div>
         </div>
       </div>
-      <button class="btn small" id="lockBtn" style="width:100%">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-        Kunci Vault
+      <button class="btn logout" id="logoutBtn" style="width:100%" aria-label="Logout dari Vault Akses">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        Logout
       </button>
     </div>
   </aside>
@@ -573,8 +575,7 @@
 
       <div class="card">
         <h2>Keamanan Sesi</h2>
-        <p>Vault terkunci otomatis setelah <b style="color:var(--text)">5 menit</b> tidak ada aktivitas. Perubahan yang belum disimpan ke <span class="mono">vault.json</span> tetap ada di sesi ini setelah kunci dibuka lagi, tapi hilang kalau halaman ditutup/dimuat ulang — jadi simpan database sebelum menutup halaman. Saat kamu menyalin username/password, clipboard dibersihkan otomatis setelah sekitar 30 detik.</p>
-        <button class="btn" id="lockBtn2" style="margin-top:10px">Kunci Vault Sekarang</button>
+        <p>Untuk keluar, klik tombol <b style="color:var(--text)">Logout</b> di sidebar (di HP ada di bar atas). Logout langsung mengunci vault di perangkat ini dan menghapus password/kunci dari memori sesi, lalu kembali ke layar login — database tim <b style="color:var(--text)">tidak terhapus</b>, anggota lain tetap bisa akses, dan login lagi dengan ID + password tim yang sama menampilkan data yang sama. Sesi juga berakhir otomatis setelah <b style="color:var(--text)">5 menit</b> tidak ada aktivitas. Perubahan yang belum tersimpan/tersinkron tetap ada di sesi ini setelah login lagi, tapi bisa hilang kalau halaman ditutup/dimuat ulang sebelum tersimpan — jadi tunggu statusnya tersimpan sebelum Logout/menutup halaman. Saat kamu menyalin username/password, clipboard dibersihkan otomatis setelah sekitar 30 detik.</p>
       </div>
     </section>
   </main>
@@ -1030,8 +1031,28 @@ function fallbackCopy(text){
 
 /* ---------- Auth screens ---------- */
 function showAuth(){
+  /* Hapus password tim, kunci enkripsi, dan data terdekripsi dari
+     memori sesi + DOM. Yang dipertahankan hanya state.blob (ciphertext
+     terenkripsi) agar layar login bisa membuka database yang sama —
+     database tim di Supabase/vault.json tidak diubah/dihapus. */
   state.key=null;state.pw=null;state.vault=null;state.importGroups=null;state.importWorkbook=null;
+  state.editingItemId=null;state.editingFolderId=null;state.detailItemId=null;state.genTarget=null;
+  state.search="";
   clearTimeout(state.idleTimer);
+  ["loginPw","setupPw","itName","itUsername","itPassword","itUrl","itNotes",
+   "folderName","searchInput","importPaste","curPw","newPw","newPw2","ghToken",
+   "gtOut","gmOut"].forEach(function(id){
+    var el=$(id);if(el)el.value="";
+  });
+  ["itemList","typeFilters","folderFilters","dBody","importPreviewList"].forEach(function(id){
+    var el=$(id);if(el)el.innerHTML="";
+  });
+  ["statItems","statFolders","statFavs","repItems","repFolders","repFavs"].forEach(function(id){
+    var el=$(id);if(el)el.textContent="0";
+  });
+  var csvFile=$("importCsvFile");if(csvFile)csvFile.value="";
+  var dName=$("dName");if(dName)dName.textContent="—";
+  var dMeta=$("dMeta");if(dMeta)dMeta.textContent="—";
   $("appView").classList.add("hidden");
   $("authView").classList.remove("hidden");
   $("authLoading").classList.add("hidden");
@@ -1140,28 +1161,55 @@ function enterApp(){
   $("appView").classList.remove("hidden");
   state.filter={kind:"all",value:null};state.search="";$("searchInput").value="";
   switchView("vault");renderAll();updateSaveBar();resetIdle();
+  if(typeof refreshGenTool==="function")refreshGenTool();
+  if(typeof refreshGenModal==="function")refreshGenModal();
   if(sb.config)sbConnectRealtime();
 }
-function lockVault(msg){
+/* Logout / akhir sesi: putuskan langganan realtime sesi login ini,
+   hapus password + kunci + data terdekripsi dari memori (showAuth),
+   lalu kembali ke layar login simple. Database tim di Supabase /
+   vault.json TIDAK dihapus/diubah — anggota lain tetap bisa akses,
+   dan login lagi dengan ID + password tim yang sama menampilkan
+   data yang sama. Setelah sesi diputus, koneksi realtime baru dibuat
+   tanpa sesi login hanya agar status di layar login tetap jujur
+   ("Terhubung realtime") dan salinan ciphertext terbaru diterima;
+   tanpa password/kunci, tidak ada data yang bisa didekripsi. */
+function endSession(msg){
+  if(sb.config)sbDisconnect();
+  if(state.clipTimer){
+    clearTimeout(state.clipTimer);state.clipTimer=null;
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText("").catch(function(){});
+  }
   showAuth();
+  if(sb.config)sbConnectRealtime();
   if(msg)toast(msg);
 }
-function requestLock(){
-  if(state.dirty&&!(sb.linked&&sb.pending)){
-    openConfirm("Ada Perubahan Belum Disimpan",
-      "Ada perubahan yang belum disimpan ke vault.json. Kalau dikunci, perubahan tetap ada di sesi ini dan bisa disimpan setelah login lagi, tapi hilang kalau halaman ditutup/dimuat ulang sebelum disimpan. Kunci sekarang?",
-      "Ya, Kunci Saja",false,function(){lockVault("Vault terkunci. Jangan lupa simpan database setelah login lagi.")});
+function hasUnsavedChanges(){
+  return !!(state.dirty||sb.pending||sb.saving||sb.conflict);
+}
+function requestLogout(){
+  if(hasUnsavedChanges()){
+    var what=sb.conflict
+      ?"Ada konflik versi database yang belum diselesaikan."
+      :(sb.linked
+        ?"Ada perubahan yang belum tersimpan ke Supabase (masih menyimpan atau menunggu koneksi)."
+        :"Ada perubahan yang belum disimpan ke vault.json.");
+    openConfirm("Ada Perubahan Belum Tersimpan",
+      what+" Kalau Logout sekarang, perubahan itu tetap ada/antre di sesi browser ini dan bisa diselesaikan setelah login lagi, tapi bisa hilang kalau halaman ditutup/dimuat ulang sebelum tersimpan. Database tim yang sudah tersimpan tidak terhapus dan anggota lain tetap bisa akses. Logout sekarang?",
+      "Ya, Logout Saja",true,function(){
+        endSession("Logout berhasil. Jangan lupa selesaikan perubahan yang belum tersimpan setelah login lagi.");
+      });
   }else{
-    lockVault("Vault terkunci.");
+    endSession("Logout berhasil. Vault terkunci di perangkat ini — login lagi dengan ID + password tim untuk melanjutkan.");
   }
 }
-$("lockBtn").addEventListener("click",requestLock);
-$("lockBtn2").addEventListener("click",requestLock);
+$("logoutBtn").addEventListener("click",requestLogout);
 function resetIdle(){
   clearTimeout(state.idleTimer);
   if(!state.key)return;
   state.idleTimer=setTimeout(function(){
-    lockVault("Vault terkunci otomatis setelah 5 menit tidak aktif.");
+    endSession("Sesi berakhir otomatis setelah 5 menit tidak aktif. Login lagi untuk melanjutkan.");
   },AUTO_LOCK_MS);
 }
 ["click","keydown","touchstart","mousemove"].forEach(function(e){
@@ -1579,7 +1627,7 @@ function buildGenerator(containerId,prefix){
   return refresh;
 }
 var refreshGenModal=buildGenerator("genModalBody","gm");
-buildGenerator("genTool","gt");
+var refreshGenTool=buildGenerator("genTool","gt");
 /* Tools generator gets its own copy button */
 (function(){
   var wrap=document.createElement("div");
@@ -2750,13 +2798,14 @@ function sbConnectRealtime(){
     },25000);
   };
   ws.onmessage=function(ev){
+    if(sb.ws!==ws)return; /* socket sesi lama yang sudah diputus (Logout) */
     var msg;
     try{msg=JSON.parse(ev.data)}catch(e){return}
     if(msg.event==="phx_reply"&&msg.ref===sb.joinRef){
       if(msg.payload&&msg.payload.status==="ok"){
         if(sb.status!=="saving"&&sb.status!=="conflict")
           sbSetStatus(sb.linked?"connected":"configured");
-        if(sb.pending&&sb.linked)queueSbSync();
+        if(sb.pending&&sb.linked&&state.key)queueSbSync();
       }else{
         sbSetStatus("error","Channel realtime ditolak — pastikan SQL setup sudah dijalankan (publication supabase_realtime). Data tetap bisa dimuat ulang manual.");
       }
@@ -2768,7 +2817,11 @@ function sbConnectRealtime(){
     }
   };
   ws.onclose=function(){
-    if(sb.ws===ws)sb.ws=null;
+    /* Penutupan sengaja (Logout/ganti konfigurasi): sb.ws sudah
+       dikosongkan/diganti socket baru oleh sbDisconnect, jadi jangan
+       jadwalkan reconnect dan jangan ganggu heartbeat socket baru. */
+    if(sb.ws!==ws)return;
+    sb.ws=null;
     clearInterval(sb.heartbeat);
     if(sb.config){
       sbSetStatus(sb.pending?"offline":"connecting");
@@ -2786,7 +2839,9 @@ function sbScheduleReconnect(){
 }
 function sbDisconnect(){
   clearTimeout(sb.reconnectTimer);sb.reconnectTimer=null;
-  clearInterval(sb.heartbeat);
+  clearTimeout(sb.syncTimer);sb.syncTimer=null;
+  clearTimeout(sb.retryTimer);sb.retryTimer=null;
+  clearInterval(sb.heartbeat);sb.heartbeat=null;
   if(sb.ws){var ws=sb.ws;sb.ws=null;try{ws.close()}catch(e){}}
 }
 /* --- Menerapkan update dari anggota lain --- */
@@ -2817,7 +2872,7 @@ function applyRemoteRow(row,quiet){
     if(sb.status!=="saving")sbSetStatus("connected");
     if(!quiet)toast("Data diperbarui realtime dari anggota tim (versi "+row.version+").");
   }).catch(function(){
-    lockVault("Password tim tampaknya sudah diganti anggota lain. Login lagi dengan password tim terbaru.");
+    endSession("Password tim tampaknya sudah diganti anggota lain. Login lagi dengan password tim terbaru.");
   });
 }
 function handleRemoteRow(row){
@@ -2846,7 +2901,9 @@ function handleRemoteRow(row){
 }
 /* --- Menulis perubahan lokal ke Supabase (cek version anti-konflik) --- */
 function queueSbSync(){
-  if(!sb.config||!sb.linked||!state.blob)return;
+  /* Sudah Logout (tidak ada kunci sesi): jangan sinkronkan apa pun.
+     Antrean offline yang sudah tersimpan tetap menunggu login lagi. */
+  if(!state.key||!sb.config||!sb.linked||!state.blob)return;
   sb.pending=true;sb.editSeq++;
   sbStoreSet(SB_PENDING_KEY,JSON.stringify({
     payload:state.blob,baseVersion:sb.version,savedAt:new Date().toISOString()}));
@@ -2951,7 +3008,7 @@ function checkPendingAfterLogin(){
   }
 }
 window.addEventListener("online",function(){
-  if(sb.config){sbConnectRealtime();if(sb.pending&&sb.linked&&!sb.conflict)syncSbNow()}
+  if(sb.config){sbConnectRealtime();if(state.key&&sb.pending&&sb.linked&&!sb.conflict)syncSbNow()}
 });
 window.addEventListener("offline",function(){
   if(sb.config)sbSetStatus("offline");
@@ -2991,7 +3048,7 @@ function sbSaveConfig(prefix){
         sbSetStatus("connected");updateSaveBar();
         toast("Konfigurasi tersimpan dan database sesi ini sudah sama dengan server (versi "+row.version+"). Mode realtime aktif.");
       }else{
-        sbSetStatus("configured","Database tim sudah ada di server (versi "+row.version+") tapi berbeda dengan sesi ini. Untuk memakai versi server: kunci vault lalu login lagi. Untuk menimpa server dengan sesi ini: Settings → Upload Database Saat Ini ke Supabase.");
+        sbSetStatus("configured","Database tim sudah ada di server (versi "+row.version+") tapi berbeda dengan sesi ini. Untuk memakai versi server: Logout lalu login lagi. Untuk menimpa server dengan sesi ini: Settings → Upload Database Saat Ini ke Supabase.");
         updateSaveBar();
         toast("Konfigurasi tersimpan. Database di server berbeda dengan sesi ini — lihat catatan status di Settings sebelum menimpa apa pun.");
       }
@@ -3009,7 +3066,7 @@ function sbSaveConfig(prefix){
 }
 function sbInsertNewDatabase(){
   return sbFetchRow().then(function(row){
-    if(row)throw new Error("database tim sudah ada di Supabase (versi "+row.version+"). Kunci vault lalu login dengan ID + password tim yang sudah ada, jangan buat database baru.");
+    if(row)throw new Error("database tim sudah ada di Supabase (versi "+row.version+"). Logout lalu login dengan ID + password tim yang sudah ada, jangan buat database baru.");
     return sbWriteRow("POST","",{id:"team",payload:state.blob,version:1,
       updated_at:new Date().toISOString()});
   }).then(function(){
