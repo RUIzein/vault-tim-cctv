@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Vault Tim CCTV — Database Bersama di GitHub</title>
+<title>Vault Akses</title>
 <style>
   :root{
     --bg:#0a1120; --bg2:#0d1628; --side:#182740; --side2:#1d2f4d;
@@ -35,11 +35,11 @@
     background:radial-gradient(900px 500px at 50% -10%,#1a2d52 0%,var(--bg) 60%)}
   .auth-card{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);
     border-radius:18px;padding:32px 30px 26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}
+  .auth-status{display:flex;justify-content:center;margin-top:18px}
   .brand .shield{width:44px;height:44px;border-radius:11px;background:var(--side2);
     display:flex;align-items:center;justify-content:center;flex:none}
   .brand h1{font-size:26px;margin:0;letter-spacing:.2px;font-weight:700}
-  .brand-sub{color:var(--muted);font-size:13.5px;margin:2px 0 0 56px}
   .auth-card h2{font-size:19px;margin:24px 0 4px}
   .auth-card .lead{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 18px}
   label.f{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
@@ -259,7 +259,6 @@
     .t-head{display:none}
     .t-row{grid-template-columns:1fr auto 40px;padding:12px 8px}
     .auth-card{padding:26px 20px 22px}
-    .brand-sub{margin-left:0}
     .bar-row{grid-template-columns:110px 1fr 32px}
     .preview-row{grid-template-columns:1fr}
     .page-head h1{flex-basis:100%}
@@ -276,87 +275,40 @@
       <div class="shield" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.6 7.5 10.5C16.3 19.6 19.5 15.8 19.5 11V5L12 2.5Z" fill="#8ec5fc"/><path d="m8.8 12 2.2 2.2 4.2-4.4" stroke="#0a1a33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <h1>Vault Tim CCTV</h1>
+      <h1>Vault Akses</h1>
     </div>
-    <p class="brand-sub">Satu akun bersama untuk tim &middot; database terenkripsi realtime Supabase / <span class="mono">vault.json</span> GitHub</p>
 
-    <p class="lead" id="authLoading" style="margin-top:22px">Memeriksa database tim (<span class="mono">vault.json</span>)…</p>
+    <p class="lead" id="authLoading" style="margin:18px 0 0;text-align:center">Memuat…</p>
 
-    <!-- Setup: database belum ada -->
+    <!-- Buat database tim (database belum ada): tanpa konfirmasi password -->
     <form id="setupForm" class="hidden" autocomplete="off">
-      <h2>Buat Database Tim</h2>
-      <p class="lead">File database <span class="mono">vault.json</span> belum ditemukan di folder web ini. Buat <b style="color:var(--text)">satu akun bersama tim</b>: tentukan ID tim dan password tim sendiri. Setelah dibuat, file <span class="mono">vault.json</span> terenkripsi akan diunduh — <b style="color:var(--text)">upload file itu ke repo GitHub yang sama dengan web ini</b>, lalu semua anggota tim bisa login dengan ID + password tim yang sama untuk melihat dan menambahkan data.</p>
-      <label class="f" for="setupId">ID Tim (bersama)</label>
-      <input class="inp" id="setupId" value="admin" autocomplete="username" maxlength="60" required>
-      <label class="f" for="setupPw">Password Tim (bersama)</label>
+      <label class="f" for="setupId">ID Admin</label>
+      <input class="inp" id="setupId" value="admin" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required>
+      <label class="f" for="setupPw">Password</label>
       <div class="pw-row">
-        <input class="inp" id="setupPw" type="password" autocomplete="new-password" placeholder="Minimal 12 karakter — buat panjang &amp; unik" required>
+        <input class="inp" id="setupPw" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Password" required>
         <button type="button" class="btn" data-toggle-pw="setupPw" aria-label="Tampilkan atau sembunyikan password">Lihat</button>
       </div>
-      <div class="strength"><i id="setupStrengthBar"></i></div>
-      <div class="strength-label" id="setupStrengthLabel">Kekuatan password: —</div>
-      <label class="f" for="setupPw2">Konfirmasi Password Tim</label>
-      <div class="pw-row">
-        <input class="inp" id="setupPw2" type="password" autocomplete="new-password" placeholder="Ulangi password" required>
-        <button type="button" class="btn" data-toggle-pw="setupPw2" aria-label="Tampilkan atau sembunyikan konfirmasi password">Lihat</button>
-      </div>
       <div class="err hidden" id="setupErr" role="alert"></div>
-      <button type="submit" class="btn primary block" id="setupBtn">Buat Database Tim, Unduh vault.json &amp; Masuk</button>
+      <button type="submit" class="btn primary block" id="setupBtn">Masuk</button>
     </form>
 
     <!-- Login -->
     <form id="loginForm" class="hidden" autocomplete="off">
-      <h2>Masuk — Akun Tim</h2>
-      <p class="lead" id="loginLead">Database tim ditemukan. Masuk dengan <b style="color:var(--text)">ID + password tim bersama</b> untuk melihat dan menambahkan data. Semua anggota yang login melihat data yang sama.</p>
-      <label class="f" for="loginId">ID Tim</label>
-      <input class="inp" id="loginId" autocomplete="username" maxlength="60" required>
-      <label class="f" for="loginPw">Password Tim</label>
+      <label class="f" for="loginId">ID Admin</label>
+      <input class="inp" id="loginId" value="admin" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required>
+      <label class="f" for="loginPw">Password</label>
       <div class="pw-row">
-        <input class="inp" id="loginPw" type="password" autocomplete="current-password" placeholder="Password tim bersama" required>
+        <input class="inp" id="loginPw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Password" required>
         <button type="button" class="btn" data-toggle-pw="loginPw" aria-label="Tampilkan atau sembunyikan password">Lihat</button>
       </div>
       <div class="err hidden" id="loginErr" role="alert"></div>
-      <button type="submit" class="btn primary block" id="loginBtn">Masuk &amp; Buka Database Tim</button>
+      <button type="submit" class="btn primary block" id="loginBtn">Masuk</button>
     </form>
 
-    <div class="note warn">
-      <b>Perhatian:</b> siapa pun yang tahu ID + password tim bisa <b>melihat dan mengubah semua data</b> — jangan bagikan ke orang luar. File <span class="mono">vault.json</span> memang terenkripsi (AES-GCM + PBKDF2), tetapi di repo publik orang bisa mengunduh file terenkripsinya dan mencoba menebak password secara offline. Karena itu password tim <b>wajib panjang, kuat, dan unik</b> (jangan pakai password yang dipakai di tempat lain). Kalau password tim lupa, data <b>tidak bisa dipulihkan</b> oleh siapa pun.
+    <div class="auth-status">
+      <span class="rt-pill" id="authRtPill"><span class="dot"></span><span id="authRtText">Memuat…</span></span>
     </div>
-    <div class="auth-file">
-      <p>Sudah punya file database? Buka <span class="mono">vault.json</span> dari perangkat ini (mis. untuk pemulihan atau sebelum file-nya terupload ke GitHub), lalu login dengan ID + password tim dari file itu.</p>
-      <button type="button" class="btn" id="openDbFileBtn">Buka File vault.json…</button>
-      <input type="file" id="openDbFile" accept=".json,application/json" class="hidden">
-      <div class="err hidden" id="openDbErr" role="alert"></div>
-    </div>
-
-    <details class="sb-panel" id="authSbPanel">
-      <summary>Database Realtime Supabase (opsional) <span class="rt-pill" id="authRtPill"><span class="dot"></span><span id="authRtText">Belum terhubung</span></span></summary>
-      <div class="inner">
-        <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin:6px 0 0">Dengan Supabase, setelah satu anggota import/menambah data, anggota lain yang sedang login <b style="color:var(--text)">langsung melihat hasilnya tanpa refresh</b>. Yang disimpan di Supabase hanya database <b style="color:var(--text)">terenkripsi</b> yang sama seperti <span class="mono">vault.json</span> — server tidak pernah menerima username/password item dalam bentuk teks biasa. Tanpa Supabase, mode <span class="mono">vault.json</span> GitHub tetap jalan seperti biasa.</p>
-        <ol class="guide">
-          <li>Buka <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> → <b>Start your project</b> → daftar/login (bisa pakai GitHub).</li>
-          <li>Klik <b>New project</b>: beri nama (mis. <code>vault-tim-cctv</code>), buat <b>Database Password</b> yang kuat dan simpan baik-baik, pilih region terdekat (mis. Singapore), lalu <b>Create new project</b> dan tunggu sampai siap (±1–2 menit).</li>
-          <li>Di menu kiri buka <b>SQL Editor</b> → <b>New query</b> → paste SQL setup di bawah (tombol <b>Salin SQL Setup</b>) → klik <b>Run</b>. Cukup sekali.</li>
-          <li>Buka <b>Project Settings → API</b> (atau <b>API Keys</b>): salin <b>Project URL</b> dan <b>anon public key</b> (kunci publik; bila yang tampil <i>publishable key</i>, pakai itu).</li>
-          <li>Tempel keduanya di kolom bawah → <b>Tes Koneksi</b> → <b>Simpan Konfigurasi</b>. Setelah login, buka <b>Settings → Upload Database Saat Ini ke Supabase</b> sekali saja (admin pertama).</li>
-          <li>Agar anggota lain tidak perlu menempel konfigurasi satu-satu: di Settings klik <b>Ekspor supabase-config.json</b>, lalu upload file itu ke repo GitHub di folder yang sama dengan <code>index.html</code>. Anon key memang kunci publik — keamanan isi data tetap dari enkripsi password tim + aturan RLS di SQL.</li>
-        </ol>
-        <label class="f" for="authSbUrl">Supabase Project URL</label>
-        <input class="inp mono" id="authSbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
-        <label class="f" for="authSbKey">Anon Key (kunci publik)</label>
-        <div class="pw-row">
-          <input class="inp mono" id="authSbKey" type="password" placeholder="eyJhbGciOi… atau sb_publishable_…" autocomplete="off" spellcheck="false">
-          <button type="button" class="btn" data-toggle-pw="authSbKey">Lihat</button>
-        </div>
-        <div class="sb-status" id="authSbStatus"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-          <button type="button" class="btn" id="authSbTestBtn">Tes Koneksi</button>
-          <button type="button" class="btn primary" id="authSbSaveBtn">Simpan Konfigurasi</button>
-          <button type="button" class="btn" id="authSbCopySqlBtn">Salin SQL Setup</button>
-        </div>
-        <pre class="sql-box" id="authSbSql" aria-label="SQL setup Supabase"></pre>
-      </div>
-    </details>
   </div>
 </div>
 
@@ -368,7 +320,7 @@
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.6 7.5 10.5C16.3 19.6 19.5 15.8 19.5 11V5L12 2.5Z" fill="#8ec5fc"/><path d="m8.8 12 2.2 2.2 4.2-4.4" stroke="#0a1a33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div>
-        <div class="t">Vault Tim CCTV</div>
+        <div class="t">Vault Akses</div>
         <div class="s">Akun Bersama Tim</div>
       </div>
     </div>
@@ -568,10 +520,10 @@
       <div class="card">
         <h2>Akun Bersama Tim</h2>
         <p>ID tim saat ini: <b id="setAdminId" style="color:var(--text)">admin</b> &nbsp;<span class="role-chip">Satu Akun Bersama</span></p>
-        <p>Semua anggota login dengan ID + password yang sama dan bisa melihat, menambah, mengubah, dan menghapus data.</p>
+        <p>Semua anggota login dengan ID + password yang sama dan bisa melihat, menambah, mengubah, dan menghapus data. ID tim tidak peka huruf besar/kecil (admin/Admin/ADMIN sama).</p>
         <label class="f" for="newAdminId">Ganti ID Tim</label>
         <div class="pw-row">
-          <input class="inp" id="newAdminId" maxlength="60" autocomplete="off">
+          <input class="inp" id="newAdminId" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
           <button class="btn" id="changeIdBtn">Simpan ID</button>
         </div>
         <p style="margin-top:10px">Setelah ganti ID, simpan database dan upload <span class="mono">vault.json</span> terbaru ke GitHub, lalu beri tahu anggota tim ID barunya.</p>
@@ -581,16 +533,17 @@
         <h2>Ganti Password Tim</h2>
         <p>Database akan dienkripsi ulang dengan password tim baru. <b style="color:var(--text)">Wajib simpan &amp; upload ulang <span class="mono">vault.json</span> ke GitHub</b> — setelah file baru terupload, password lama tidak berlaku lagi dan semua anggota harus memakai password baru. Buat password yang panjang (minimal 12 karakter), kuat, dan unik.</p>
         <label class="f" for="curPw">Password Tim Saat Ini</label>
-        <input class="inp" id="curPw" type="password" autocomplete="current-password">
+        <input class="inp" id="curPw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
         <label class="f" for="newPw">Password Tim Baru</label>
         <div class="pw-row">
-          <input class="inp" id="newPw" type="password" autocomplete="new-password" placeholder="Minimal 12 karakter">
+          <input class="inp" id="newPw" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Minimal 12 karakter">
           <button type="button" class="btn" data-toggle-pw="newPw">Lihat</button>
         </div>
         <div class="strength"><i id="newPwBar"></i></div>
         <div class="strength-label" id="newPwLabel">Kekuatan password: —</div>
         <label class="f" for="newPw2">Konfirmasi Password Tim Baru</label>
-        <input class="inp" id="newPw2" type="password" autocomplete="new-password">
+        <input class="inp" id="newPw2" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <p style="margin-top:10px">Tips: <b style="color:var(--text)">hindari tanda kutip</b> (&ldquo; &rdquo; &lsquo; &rsquo; atau &quot; &apos;) di password tim baru karena bentuknya bisa berubah antar-keyboard, dan bagikan password baru ke tim dengan <b style="color:var(--text)">copy-paste teks, bukan foto</b>.</p>
         <div class="err hidden" id="changePwErr" role="alert"></div>
         <button class="btn primary" id="changePwBtn" style="margin-top:18px">Ganti Password Tim</button>
       </div>
@@ -862,6 +815,76 @@ function decryptVault(key,rec){
   return crypto.subtle.decrypt({name:"AES-GCM",iv:b64dec(rec.iv)},key,b64dec(rec.ciphertext))
     .then(function(pt){return JSON.parse(new TextDecoder().decode(pt))});
 }
+/* ---------- Toleransi login satu akun bersama ----------
+   Modelnya tetap satu akun: ID + password tim yang sama untuk semua
+   anggota. Agar anggota tidak gagal login hanya karena perbedaan
+   sepele (ID beda huruf besar/kecil, spasi tak sengaja di awal/akhir
+   password, atau tanda kutip melengkung \u201c \u201d \u2018 \u2019 vs kutip
+   lurus " ' yang berubah antar-keyboard/autocorrect), login mencoba
+   dekripsi berurutan dengan beberapa varian password yang dimasukkan.
+   Semua percobaan hanya di browser ini; tidak ada password yang
+   dikirim ke server, dan enkripsinya tidak dilemahkan \u2014 varian
+   pertama yang berhasil mendekripsi dipakai sesi ini untuk enkripsi
+   ulang berikutnya agar database tetap konsisten. Password BARU
+   (buat database / ganti password) dinormalisasi dulu: trim +
+   kutip melengkung menjadi kutip lurus. */
+function straightenQuotes(s){
+  return String(s).replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g,'"')
+                  .replace(/[\u2018\u2019\u201a\u2039\u203a]/g,"'");
+}
+function normalizeTeamPassword(pw){return straightenQuotes(String(pw).trim())}
+function normalizeTeamId(id){return String(id==null?"":id).trim().toLowerCase()}
+function curlQuoteVariants(s){
+  var hasD=s.indexOf('"')>=0,hasS=s.indexOf("'")>=0;
+  if(!hasD&&!hasS)return[];
+  function apply(str,ch,open,close,mode){
+    var n=0;
+    return str.split("").map(function(c){
+      if(c!==ch)return c;
+      n++;
+      if(mode==="open")return open;
+      if(mode==="close")return close;
+      return n%2===1?open:close;
+    }).join("");
+  }
+  var dModes=hasD?["close","open","alt"]:[null];
+  var sModes=hasS?["close","open","alt"]:[null];
+  var out=[];
+  dModes.forEach(function(dm){sModes.forEach(function(sm){
+    var v=s;
+    if(dm)v=apply(v,'"',"\u201c","\u201d",dm);
+    if(sm)v=apply(v,"'","\u2018","\u2019",sm);
+    out.push(v);
+  })});
+  return out;
+}
+function passwordVariants(pw){
+  pw=String(pw);
+  var out=[];
+  function add(v){if(out.indexOf(v)<0)out.push(v)}
+  add(pw);                                  /* (a) persis seperti diketik */
+  add(pw.trim());                           /* (b) tanpa spasi awal/akhir */
+  add(straightenQuotes(pw));                /* (c) kutip melengkung -> lurus */
+  curlQuoteVariants(pw).forEach(add);       /* (d) kutip lurus -> melengkung */
+  add(normalizeTeamPassword(pw));           /* (e) trim + kutip lurus */
+  curlQuoteVariants(pw.trim()).forEach(add);/* trim + kutip melengkung */
+  return out;
+}
+function tryDecryptWithVariants(pwInput,rec){
+  var variants=passwordVariants(pwInput);
+  var salt=b64dec(rec.kdf.salt),iter=rec.kdf.iterations||KDF_ITER;
+  function attempt(i){
+    if(i>=variants.length)return Promise.reject(new Error("bad credentials"));
+    return deriveKey(variants[i],salt,iter).then(function(key){
+      return decryptVault(key,rec).then(function(vault){
+        if(!vault||!Array.isArray(vault.items)||!Array.isArray(vault.folders))
+          throw new Error("bad vault");
+        return{key:key,vault:vault,pw:variants[i]};
+      });
+    }).catch(function(){return attempt(i+1)});
+  }
+  return attempt(0);
+}
 function isValidDatabase(rec){
   return !!(rec&&typeof rec==="object"&&rec.ciphertext&&rec.iv&&
     rec.kdf&&rec.kdf.salt&&(rec.teamId||rec.adminId));
@@ -1013,38 +1036,29 @@ function showAuth(){
   $("authView").classList.remove("hidden");
   $("authLoading").classList.add("hidden");
   closeModal();hideMenu();
-  fillSbInputs("auth");renderRtPills();
+  renderRtPills();
   if(state.blob){
     $("setupForm").classList.add("hidden");
     $("loginForm").classList.remove("hidden");
-    $("loginLead").innerHTML=state.dbSource==="supabase"
-      ?"Database tim realtime ditemukan di <b style='color:var(--text)'>Supabase</b> (versi "+esc(sb.version)+"). Masuk dengan <b style='color:var(--text)'>ID + password tim bersama</b> — perubahan anggota lain langsung terlihat tanpa refresh."
-      :state.dbSource==="file"
-      ?"Database dibuka dari file lokal. Masuk dengan <b style='color:var(--text)'>ID + password tim</b> dari file itu."
-      :"Database tim ditemukan di GitHub (<span class='mono'>vault.json</span>). Masuk dengan <b style='color:var(--text)'>ID + password tim bersama</b> untuk melihat dan menambahkan data. Semua anggota yang login melihat data yang sama.";
     $("loginId").value=state.blob.teamId||"admin";
     $("loginPw").value="";$("loginErr").classList.add("hidden");
     setTimeout(function(){$("loginPw").focus()},50);
   }else{
     $("loginForm").classList.add("hidden");
     $("setupForm").classList.remove("hidden");
-    $("setupId").value="admin";$("setupPw").value="";$("setupPw2").value="";
+    $("setupId").value="admin";$("setupPw").value="";
     $("setupErr").classList.add("hidden");
-    $("setupStrengthBar").style.width="0";
-    $("setupStrengthLabel").textContent="Kekuatan password: —";
-    /* Database belum ada & Supabase belum terkonfigurasi: buka panduan
-       realtime agar admin pertama langsung melihat langkah buat akun. */
-    if(!sb.config)$("authSbPanel").open=true;
+    setTimeout(function(){$("setupPw").focus()},50);
   }
 }
 
 $("setupForm").addEventListener("submit",function(ev){
   ev.preventDefault();
-  var id=$("setupId").value.trim(),pw=$("setupPw").value,pw2=$("setupPw2").value;
-  if(!id)return showErr("setupErr","ID tim tidak boleh kosong.");
-  if(pw.length<12)return showErr("setupErr","Password tim minimal 12 karakter. File database di repo publik bisa dicoba ditebak offline, jadi buat yang panjang, kuat, dan unik.");
-  if(pw!==pw2)return showErr("setupErr","Konfirmasi password tim tidak sama. Coba ulangi.");
-  var btn=$("setupBtn");btn.disabled=true;btn.textContent="Membuat database terenkripsi…";
+  var id=$("setupId").value.trim();
+  var pw=normalizeTeamPassword($("setupPw").value);
+  if(!id)return showErr("setupErr","ID tidak boleh kosong.");
+  if(pw.length<12)return showErr("setupErr","Password minimal 12 karakter. Buat yang panjang, kuat, dan unik.");
+  var btn=$("setupBtn");btn.disabled=true;btn.textContent="Memproses…";
   var salt=crypto.getRandomValues(new Uint8Array(16));
   deriveKey(pw,salt,KDF_ITER).then(function(key){
     var vault=newVault();
@@ -1054,7 +1068,7 @@ $("setupForm").addEventListener("submit",function(ev){
         kdf:{name:"PBKDF2",hash:"SHA-256",iterations:KDF_ITER,salt:b64enc(salt)},
         iv:enc.iv,ciphertext:enc.ciphertext,createdAt:now,updatedAt:now};
       state.key=key;state.pw=pw;state.vault=vault;state.dbSource="new";state.dirty=false;
-      btn.disabled=false;btn.textContent="Buat Database Tim, Unduh vault.json & Masuk";
+      btn.disabled=false;btn.textContent="Masuk";
       enterApp();
       var finish=function(){
         return downloadDatabase().then(function(){
@@ -1072,7 +1086,7 @@ $("setupForm").addEventListener("submit",function(ev){
       return finish();
     });
   }).catch(function(){
-    btn.disabled=false;btn.textContent="Buat Database Tim, Unduh vault.json & Masuk";
+    btn.disabled=false;btn.textContent="Masuk";
     showErr("setupErr","Gagal membuat database di browser ini. Coba lagi.");
   });
 });
@@ -1082,10 +1096,10 @@ $("loginForm").addEventListener("submit",function(ev){
   var id=$("loginId").value.trim(),pw=$("loginPw").value;
   var blob=state.blob;
   if(!blob){showAuth();return}
-  var btn=$("loginBtn");btn.disabled=true;btn.textContent="Membuka database tim…";
+  var btn=$("loginBtn");btn.disabled=true;btn.textContent="Memproses…";
   function fail(){
-    btn.disabled=false;btn.textContent="Masuk & Buka Database Tim";
-    showErr("loginErr","ID atau password tim salah. Database tidak bisa dibuka — periksa lagi, atau minta ID + password tim yang benar ke pengelola tim.");
+    btn.disabled=false;btn.textContent="Masuk";
+    showErr("loginErr","ID atau password salah.");
   }
   /* Bila Supabase terkonfigurasi, ambil versi server terbaru dulu agar
      login tidak membuka salinan basi; gagal jaringan -> pakai salinan
@@ -1099,37 +1113,16 @@ $("loginForm").addEventListener("submit",function(ev){
     }).catch(function(){sbSetStatus("offline")})
     :Promise.resolve();
   refresh.then(function(){
-    if(id!==blob.teamId)return fail();
-    return deriveKey(pw,b64dec(blob.kdf.salt),blob.kdf.iterations||KDF_ITER).then(function(key){
-      return decryptVault(key,blob).then(function(vault){
-        if(!vault||!Array.isArray(vault.items)||!Array.isArray(vault.folders))throw new Error("bad vault");
-        state.key=key;state.pw=pw;state.vault=vault;
-        btn.disabled=false;btn.textContent="Masuk & Buka Database Tim";
+    if(normalizeTeamId(id)!==normalizeTeamId(blob.teamId))return fail();
+    return tryDecryptWithVariants(pw,blob).then(function(res){
+        state.key=res.key;state.pw=res.pw;state.vault=res.vault;
+        btn.disabled=false;btn.textContent="Masuk";
         enterApp();
         toast(sb.linked?"Selamat datang, tim. Database realtime terbuka — perubahan anggota lain langsung terlihat."
                        :"Selamat datang, tim. Database bersama terbuka.");
         checkPendingAfterLogin();
-      });
     });
   }).catch(fail);
-});
-
-/* Buka vault.json dari file lokal (pemulihan / sebelum terupload) */
-$("openDbFileBtn").addEventListener("click",function(){$("openDbFile").click()});
-$("openDbFile").addEventListener("change",function(){
-  var file=this.files[0];this.value="";
-  if(!file)return;
-  $("openDbErr").classList.add("hidden");
-  file.text().then(function(text){
-    var parsed;
-    try{parsed=JSON.parse(text)}catch(e){throw new Error("File itu bukan vault.json yang valid.")}
-    var rec=parsed&&parsed.record?parsed.record:parsed;
-    if(!isValidDatabase(rec))throw new Error("File itu bukan database Vault Tim (vault.json) yang valid.");
-    state.blob=normalizeDatabase(rec);
-    state.dbSource="file";state.dirty=false;
-    showAuth();
-    toast("File vault.json dibuka. Login dengan ID + password tim dari file itu.");
-  }).catch(function(err){showErr("openDbErr",err.message)});
 });
 
 document.querySelectorAll("[data-toggle-pw]").forEach(function(b){
@@ -1139,7 +1132,6 @@ document.querySelectorAll("[data-toggle-pw]").forEach(function(b){
     b.textContent=inp.type==="password"?"Lihat":"Sembunyi";
   });
 });
-bindStrength("setupPw","setupStrengthBar","setupStrengthLabel");
 bindStrength("newPw","newPwBar","newPwLabel");
 
 /* ---------- App shell ---------- */
@@ -2418,12 +2410,13 @@ $("changeIdBtn").addEventListener("click",function(){
     :"ID tim diganti menjadi \""+id+"\". Simpan Database & upload vault.json ke GitHub, lalu beri tahu anggota tim.");
 });
 $("changePwBtn").addEventListener("click",function(){
-  var cur=$("curPw").value,np=$("newPw").value,np2=$("newPw2").value;
+  var cur=$("curPw").value,
+      np=normalizeTeamPassword($("newPw").value),
+      np2=normalizeTeamPassword($("newPw2").value);
   if(np.length<12)return showErr("changePwErr","Password tim baru minimal 12 karakter — buat yang panjang, kuat, dan unik.");
   if(np!==np2)return showErr("changePwErr","Konfirmasi password tim baru tidak sama.");
   var btn=this;btn.disabled=true;btn.textContent="Mengenkripsi ulang…";
-  deriveKey(cur,b64dec(state.blob.kdf.salt),state.blob.kdf.iterations||KDF_ITER)
-  .then(function(k){return decryptVault(k,state.blob)})
+  tryDecryptWithVariants(cur,state.blob)
   .then(function(){
     var salt=crypto.getRandomValues(new Uint8Array(16));
     return deriveKey(np,salt,KDF_ITER).then(function(newKey){
@@ -2432,12 +2425,12 @@ $("changePwBtn").addEventListener("click",function(){
       return persist();
     });
   }).then(function(){
-    btn.disabled=false;btn.textContent="Ganti Password";
+    btn.disabled=false;btn.textContent="Ganti Password Tim";
     renderSettings();toast(sb.linked
       ?"Password tim berhasil diganti & database dienkripsi ulang, disinkronkan realtime ke Supabase. Semua anggota harus memakai password baru; yang sedang login akan diminta login ulang."
       :"Password tim berhasil diganti. WAJIB Simpan Database & upload ulang vault.json ke GitHub — setelah itu password lama tidak berlaku dan semua anggota memakai password baru.");
   }).catch(function(){
-    btn.disabled=false;btn.textContent="Ganti Password";
+    btn.disabled=false;btn.textContent="Ganti Password Tim";
     showErr("changePwErr","Password tim saat ini salah. Password tidak diganti.");
   });
 });
@@ -2461,12 +2454,9 @@ $("importFile").addEventListener("change",function(){
       "Verifikasi & Ganti Database",true,function(){
         var pw=$("importPw").value;
         if(!pw)throw new Error("Masukkan password tim dari file tersebut terlebih dahulu.");
-        return deriveKey(pw,b64dec(rec.kdf.salt),rec.kdf.iterations||KDF_ITER)
-          .then(function(key){
-            return decryptVault(key,rec).then(function(vault){
-              if(!vault||!Array.isArray(vault.items)||!Array.isArray(vault.folders))
-                throw new Error("Isi database tidak valid.");
-              state.blob=rec;state.key=key;state.pw=pw;state.vault=vault;
+        return tryDecryptWithVariants(pw,rec)
+          .then(function(res){
+              state.blob=rec;state.key=res.key;state.pw=res.pw;state.vault=res.vault;
               if(!sb.linked)state.dbSource="file";
               state.dirty=true;
               renderAll();renderSettings();updateSaveBar();
@@ -2474,14 +2464,13 @@ $("importFile").addEventListener("change",function(){
               toast(sb.linked
                 ?"Database dari file dibuka (ID tim \""+rec.teamId+"\") dan disinkronkan realtime ke Supabase sebagai versi tim terbaru."
                 :"Database dari file dibuka (ID tim \""+rec.teamId+"\"). Simpan & upload vault.json ke GitHub bila versi ini yang mau dipakai tim.");
-            });
           }).catch(function(err){
             if(err&&/tidak valid/.test(err.message))throw err;
             throw new Error("Password tim dari file itu salah atau file rusak. Database saat ini tidak berubah.");
           });
       },
       '<label class="f" for="importPw">Password Tim dari File Tersebut</label>'+
-      '<input class="inp" id="importPw" type="password" autocomplete="current-password">');
+      '<input class="inp" id="importPw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">');
   }).catch(function(err){toast(err.message)});
 });
 
@@ -2662,7 +2651,7 @@ function renderRtPills(){
     if(pill&&text){pill.className=cls;text.textContent=label}
   });
   var note=sb.statusNote?(" "+sb.statusNote):"";
-  ["authSbStatus","setSbStatus"].forEach(function(id){
+  ["setSbStatus"].forEach(function(id){
     var el=$(id);if(!el)return;
     if(!sb.config){el.innerHTML="Belum ada konfigurasi Supabase di browser ini. Ikuti panduan di atas, atau lewati — mode <span class='mono'>vault.json</span> GitHub tetap jalan.";return}
     el.innerHTML="Status: <b>"+esc(label)+"</b> · Project: <span class='mono'>"+esc(sb.config.url)+"</span>"+
@@ -2809,12 +2798,7 @@ function decryptWithTeamPw(payload){
     });
   }
   if(!state.pw)return Promise.reject(new Error("locked"));
-  return deriveKey(state.pw,b64dec(payload.kdf.salt),payload.kdf.iterations||KDF_ITER)
-    .then(function(key){
-      return decryptVault(key,payload).then(function(vault){
-        return{key:key,vault:vault};
-      });
-    });
+  return tryDecryptWithVariants(state.pw,payload);
 }
 function applyRemoteRow(row,quiet){
   var payload=normalizeDatabase(row.payload);
@@ -2822,6 +2806,7 @@ function applyRemoteRow(row,quiet){
     if(!res.vault||!Array.isArray(res.vault.items)||!Array.isArray(res.vault.folders))
       throw new Error("bad vault");
     state.blob=payload;state.key=res.key;state.vault=res.vault;
+    if(res.pw)state.pw=res.pw;
     sb.version=row.version;sb.linked=true;state.dbSource="supabase";
     state.dirty=false;sb.pending=false;sb.conflict=null;
     sbStoreDel(SB_PENDING_KEY);
@@ -2845,11 +2830,8 @@ function handleRemoteRow(row){
     /* Layar login: perbarui salinan database agar login membuka versi terbaru */
     state.blob=normalizeDatabase(row.payload);
     sb.version=row.version;sb.linked=true;state.dbSource="supabase";
-    var lead=$("loginLead");
-    if(lead&&!$("loginForm").classList.contains("hidden")){
-      lead.innerHTML="Database tim realtime ditemukan di <b style='color:var(--text)'>Supabase</b> (versi "+esc(sb.version)+"). Masuk dengan <b style='color:var(--text)'>ID + password tim bersama</b> — perubahan anggota lain langsung terlihat tanpa refresh.";
-      if(!$("loginId").value)$("loginId").value=state.blob.teamId;
-    }
+    if(!$("loginForm").classList.contains("hidden")&&!$("loginId").value)
+      $("loginId").value=state.blob.teamId;
     sbSetStatus("connected");
     return;
   }
@@ -2993,7 +2975,7 @@ function sbSaveConfig(prefix){
   var changed=!sb.config||sb.config.url!==cfg.url||sb.config.anonKey!==cfg.anonKey;
   sb.config=cfg;sb.configSource="browser";
   sbStoreSet(SB_LS_KEY,JSON.stringify(cfg));
-  fillSbInputs("auth");fillSbInputs("set");
+  fillSbInputs("set");
   if(changed){sbDisconnect();sb.linked=false;sb.version=0;sb.conflict=null}
   sbSetStatus("connecting");
   return sbFetchRow().then(function(row){
@@ -3084,11 +3066,8 @@ function sbCopySql(){
     navigator.clipboard.writeText(SB_SQL).then(done).catch(function(){fallbackCopy(SB_SQL);done()});
   }else{fallbackCopy(SB_SQL);done()}
 }
-$("authSbTestBtn").addEventListener("click",function(){sbTestConnection("auth")});
 $("setSbTestBtn").addEventListener("click",function(){sbTestConnection("set")});
-$("authSbSaveBtn").addEventListener("click",function(){sbSaveConfig("auth")});
 $("setSbSaveBtn").addEventListener("click",function(){sbSaveConfig("set")});
-$("authSbCopySqlBtn").addEventListener("click",sbCopySql);
 $("setSbCopySqlBtn").addEventListener("click",sbCopySql);
 $("sbUploadBtn").addEventListener("click",sbUploadCurrent);
 $("sbExportConfigBtn").addEventListener("click",function(){
@@ -3108,12 +3087,11 @@ $("sbRemoveConfigBtn").addEventListener("click",function(){
   sb.config=null;sb.configSource=null;sb.linked=false;sb.version=0;
   sb.pending=false;sb.conflict=null;
   if(state.dbSource==="supabase")state.dbSource="github";
-  fillSbInputs("auth");fillSbInputs("set");
+  fillSbInputs("set");
   sbSetStatus("unconfigured");updateSaveBar();
   toast("Konfigurasi Supabase dihapus dari browser ini. Mode vault.json GitHub tetap jalan. (File supabase-config.json di repo, bila ada, tidak ikut terhapus.)");
 });
 function initSbConfig(){
-  $("authSbSql").textContent=SB_SQL;
   $("setSbSql").textContent=SB_SQL;
   var local=null;
   try{local=normalizeSbConfig(JSON.parse(sbStoreGet(SB_LS_KEY)||"null"))}catch(e){}
@@ -3122,7 +3100,7 @@ function initSbConfig(){
     var embedded=normalizeSbConfig(EMBEDDED_SUPABASE);
     if(embedded&&!embedded.error){sb.config=embedded;sb.configSource="embedded"}
   }
-  fillSbInputs("auth");fillSbInputs("set");
+  fillSbInputs("set");
   if(sb.config){sbSetStatus("connecting");return Promise.resolve()}
   /* Belum ada konfigurasi lokal/tertanam: cari supabase-config.json
      di folder yang sama (diupload admin ke repo). */
@@ -3132,7 +3110,7 @@ function initSbConfig(){
       var cfg=normalizeSbConfig(raw);
       if(cfg&&!cfg.error){
         sb.config=cfg;sb.configSource="file";
-        fillSbInputs("auth");fillSbInputs("set");
+        fillSbInputs("set");
         sbSetStatus("connecting");
       }
     }).catch(function(){renderRtPills()});
@@ -3145,7 +3123,7 @@ function initSbConfig(){
    3) Tidak ada keduanya -> layar Buat Database Tim (+ panduan Supabase). */
 (function init(){
   $("authLoading").classList.remove("hidden");
-  $("authLoading").innerHTML="Memeriksa database tim (Supabase realtime / <span class='mono'>vault.json</span>)…";
+  $("authLoading").textContent="Memuat…";
   function loadVaultJson(){
     return fetch(DB_FILE+"?t="+Date.now(),{cache:"no-store"})
       .then(function(r){
